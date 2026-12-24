@@ -18,7 +18,7 @@ public extension ScanOptions {
   /**
    * Create a new instance of `ScanOptions`.
    */
-  init(serviceUUIDs: [String]?, allowDuplicates: Bool?, scanMode: ScanMode?, rssiThreshold: Double?, namePrefix: String?, deviceName: String?, deviceAddress: String?, manufacturerId: Double?, manufacturerData: String?, manufacturerDataMask: String?, reportDelayMs: Double?, callbackType: ScanCallbackType?, matchMode: ScanMatchMode?, legacy: Bool?, phy: ScanPhy?) {
+  init(serviceUUIDs: [String]?, allowDuplicates: Bool?, scanMode: ScanMode?, rssiThreshold: Double?, namePrefix: String?, deviceName: String?, deviceAddress: String?, manufacturerId: Double?, manufacturerData: String?, manufacturerDataMask: String?, reportDelayMs: Double?, callbackType: ScanCallbackType?, matchMode: ScanMatchMode?, legacy: Bool?, phy: ScanPhy?, scanType: ScanType?) {
     self.init({ () -> bridge.std__optional_std__vector_std__string__ in
       if let __unwrappedValue = serviceUUIDs {
         return bridge.create_std__optional_std__vector_std__string__({ () -> bridge.std__vector_std__string_ in
@@ -112,6 +112,12 @@ public extension ScanOptions {
     }(), { () -> bridge.std__optional_ScanPhy_ in
       if let __unwrappedValue = phy {
         return bridge.create_std__optional_ScanPhy_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_ScanType_ in
+      if let __unwrappedValue = scanType {
+        return bridge.create_std__optional_ScanType_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -268,5 +274,10 @@ public extension ScanOptions {
   @inline(__always)
   var phy: ScanPhy? {
     return (bridge.has_value_std__optional_ScanPhy_(self.__phy) ? bridge.get_std__optional_ScanPhy_(self.__phy) : nil)
+  }
+  
+  @inline(__always)
+  var scanType: ScanType? {
+    return (bridge.has_value_std__optional_ScanType_(self.__scanType) ? bridge.get_std__optional_ScanType_(self.__scanType) : nil)
   }
 }

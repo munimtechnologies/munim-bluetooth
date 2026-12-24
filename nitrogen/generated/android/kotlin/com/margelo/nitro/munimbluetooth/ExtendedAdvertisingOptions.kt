@@ -65,7 +65,22 @@ data class ExtendedAdvertisingOptions(
   val primaryPhy: BluetoothPhy?,
   @DoNotStrip
   @Keep
-  val secondaryPhy: BluetoothPhy?
+  val secondaryPhy: BluetoothPhy?,
+  @DoNotStrip
+  @Keep
+  val discoverable: Boolean?,
+  @DoNotStrip
+  @Keep
+  val scanResponseData: AdvertisingDataTypes?,
+  @DoNotStrip
+  @Keep
+  val durationMs: Double?,
+  @DoNotStrip
+  @Keep
+  val maxEvents: Double?,
+  @DoNotStrip
+  @Keep
+  val periodic: PeriodicAdvertisingOptions?
 ) {
   /* primary constructor */
 
@@ -88,6 +103,11 @@ data class ExtendedAdvertisingOptions(
       && Objects.deepEquals(this.maxTxPower, other.maxTxPower)
       && Objects.deepEquals(this.primaryPhy, other.primaryPhy)
       && Objects.deepEquals(this.secondaryPhy, other.secondaryPhy)
+      && Objects.deepEquals(this.discoverable, other.discoverable)
+      && Objects.deepEquals(this.scanResponseData, other.scanResponseData)
+      && Objects.deepEquals(this.durationMs, other.durationMs)
+      && Objects.deepEquals(this.maxEvents, other.maxEvents)
+      && Objects.deepEquals(this.periodic, other.periodic)
   }
 
   override fun hashCode(): Int {
@@ -107,7 +127,12 @@ data class ExtendedAdvertisingOptions(
       txPowerLevel,
       maxTxPower,
       primaryPhy,
-      secondaryPhy
+      secondaryPhy,
+      discoverable,
+      scanResponseData,
+      durationMs,
+      maxEvents,
+      periodic
     ).contentDeepHashCode()
   }
 
@@ -119,8 +144,8 @@ data class ExtendedAdvertisingOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(serviceUUIDs: Array<String>?, localName: String?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: Array<ManufacturerDataEntry>?, advertisingData: AdvertisingDataTypes?, connectable: Boolean?, scannable: Boolean?, legacyMode: Boolean?, anonymous: Boolean?, includeTxPower: Boolean?, interval: Double?, txPowerLevel: Double?, maxTxPower: Boolean?, primaryPhy: BluetoothPhy?, secondaryPhy: BluetoothPhy?): ExtendedAdvertisingOptions {
-      return ExtendedAdvertisingOptions(serviceUUIDs, localName, manufacturerData, manufacturerCompanyId, manufacturerDataEntries, advertisingData, connectable, scannable, legacyMode, anonymous, includeTxPower, interval, txPowerLevel, maxTxPower, primaryPhy, secondaryPhy)
+    private fun fromCpp(serviceUUIDs: Array<String>?, localName: String?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: Array<ManufacturerDataEntry>?, advertisingData: AdvertisingDataTypes?, connectable: Boolean?, scannable: Boolean?, legacyMode: Boolean?, anonymous: Boolean?, includeTxPower: Boolean?, interval: Double?, txPowerLevel: Double?, maxTxPower: Boolean?, primaryPhy: BluetoothPhy?, secondaryPhy: BluetoothPhy?, discoverable: Boolean?, scanResponseData: AdvertisingDataTypes?, durationMs: Double?, maxEvents: Double?, periodic: PeriodicAdvertisingOptions?): ExtendedAdvertisingOptions {
+      return ExtendedAdvertisingOptions(serviceUUIDs, localName, manufacturerData, manufacturerCompanyId, manufacturerDataEntries, advertisingData, connectable, scannable, legacyMode, anonymous, includeTxPower, interval, txPowerLevel, maxTxPower, primaryPhy, secondaryPhy, discoverable, scanResponseData, durationMs, maxEvents, periodic)
     }
   }
 }

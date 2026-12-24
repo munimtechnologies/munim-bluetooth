@@ -46,6 +46,8 @@ namespace margelo::nitro::munimbluetooth { enum class ScanCallbackType; }
 namespace margelo::nitro::munimbluetooth { enum class ScanMatchMode; }
 // Forward declaration of `ScanPhy` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ScanPhy; }
+// Forward declaration of `ScanType` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ScanType; }
 // Forward declaration of `ConnectOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ConnectOptions; }
 // Forward declaration of `CharacteristicValue` to properly resolve imports.
@@ -74,6 +76,10 @@ namespace margelo::nitro::munimbluetooth { struct BondedDevice; }
 namespace margelo::nitro::munimbluetooth { enum class BluetoothDeviceType; }
 // Forward declaration of `ExtendedAdvertisingOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingOptions; }
+// Forward declaration of `PeriodicAdvertisingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct PeriodicAdvertisingOptions; }
+// Forward declaration of `ExtendedAdvertisingUpdate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingUpdate; }
 // Forward declaration of `L2CAPChannel` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct L2CAPChannel; }
 // Forward declaration of `BackgroundSessionOptions` to properly resolve imports.
@@ -92,6 +98,32 @@ namespace margelo::nitro::munimbluetooth { struct MultipeerPeer; }
 namespace margelo::nitro::munimbluetooth { enum class MultipeerPeerState; }
 // Forward declaration of `SubrateMode` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class SubrateMode; }
+// Forward declaration of `RangingCapabilities` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingCapabilities; }
+// Forward declaration of `RangingAvailability` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingAvailability; }
+// Forward declaration of `RangingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingOptions; }
+// Forward declaration of `RangingTechnology` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingTechnology; }
+// Forward declaration of `RangingRole` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingRole; }
+// Forward declaration of `RangingUpdateRate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingUpdateRate; }
+// Forward declaration of `RangingEnvironment` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingEnvironment; }
+// Forward declaration of `RangingSight` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingSight; }
+// Forward declaration of `LinkStatus` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct LinkStatus; }
+// Forward declaration of `LinkTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class LinkTransport; }
+// Forward declaration of `AclTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class AclTransport; }
+// Forward declaration of `SystemConnectionEventOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct SystemConnectionEventOptions; }
+// Forward declaration of `ConnectionLatency` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ConnectionLatency; }
 // Forward declaration of `ArrayBufferHolder` to properly resolve imports.
 namespace NitroModules { class ArrayBufferHolder; }
 // Forward declaration of `CharacteristicNotification` to properly resolve imports.
@@ -106,6 +138,8 @@ namespace margelo::nitro::munimbluetooth { struct AssociatedDevice; }
 namespace margelo::nitro::munimbluetooth { struct DevicePickerOptions; }
 // Forward declaration of `DevicePickerFilter` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
+// Forward declaration of `DevicePickerTimeout` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class DevicePickerTimeout; }
 
 #include "AdvertisingOptions.hpp"
 #include <string>
@@ -128,6 +162,7 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "ScanCallbackType.hpp"
 #include "ScanMatchMode.hpp"
 #include "ScanPhy.hpp"
+#include "ScanType.hpp"
 #include "ConnectOptions.hpp"
 #include "CharacteristicValue.hpp"
 #include "DescriptorValue.hpp"
@@ -142,6 +177,8 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "BondedDevice.hpp"
 #include "BluetoothDeviceType.hpp"
 #include "ExtendedAdvertisingOptions.hpp"
+#include "PeriodicAdvertisingOptions.hpp"
+#include "ExtendedAdvertisingUpdate.hpp"
 #include "L2CAPChannel.hpp"
 #include "BackgroundSessionOptions.hpp"
 #include "LocalNetworkPermissionState.hpp"
@@ -151,6 +188,19 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "MultipeerPeer.hpp"
 #include "MultipeerPeerState.hpp"
 #include "SubrateMode.hpp"
+#include "RangingCapabilities.hpp"
+#include "RangingAvailability.hpp"
+#include "RangingOptions.hpp"
+#include "RangingTechnology.hpp"
+#include "RangingRole.hpp"
+#include "RangingUpdateRate.hpp"
+#include "RangingEnvironment.hpp"
+#include "RangingSight.hpp"
+#include "LinkStatus.hpp"
+#include "LinkTransport.hpp"
+#include "AclTransport.hpp"
+#include "SystemConnectionEventOptions.hpp"
+#include "ConnectionLatency.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/ArrayBufferHolder.hpp>
 #include "CharacteristicNotification.hpp"
@@ -160,6 +210,7 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "AssociatedDevice.hpp"
 #include "DevicePickerOptions.hpp"
 #include "DevicePickerFilter.hpp"
+#include "DevicePickerTimeout.hpp"
 
 #include "MunimBluetooth-Swift-Cxx-Umbrella.hpp"
 
@@ -507,6 +558,38 @@ namespace margelo::nitro::munimbluetooth {
         std::rethrow_exception(__result.error());
       }
     }
+    inline std::shared_ptr<Promise<void>> updateExtendedAdvertising(const std::string& advertisingId, const ExtendedAdvertisingUpdate& update) override {
+      auto __result = _swiftPart.updateExtendedAdvertising(advertisingId, std::forward<decltype(update)>(update));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setExtendedAdvertisingEnabled(const std::string& advertisingId, bool enabled, double durationMs, double maxEvents) override {
+      auto __result = _swiftPart.setExtendedAdvertisingEnabled(advertisingId, std::forward<decltype(enabled)>(enabled), std::forward<decltype(durationMs)>(durationMs), std::forward<decltype(maxEvents)>(maxEvents));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setExtendedAdvertisingParameters(const std::string& advertisingId, const ExtendedAdvertisingOptions& options) override {
+      auto __result = _swiftPart.setExtendedAdvertisingParameters(advertisingId, std::forward<decltype(options)>(options));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setPeriodicAdvertisingEnabled(const std::string& advertisingId, bool enabled) override {
+      auto __result = _swiftPart.setPeriodicAdvertisingEnabled(advertisingId, std::forward<decltype(enabled)>(enabled));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<L2CAPChannel>> publishL2CAPChannel(std::optional<bool> encryptionRequired) override {
       auto __result = _swiftPart.publishL2CAPChannel(encryptionRequired);
       if (__result.hasError()) [[unlikely]] {
@@ -681,6 +764,100 @@ namespace margelo::nitro::munimbluetooth {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<RangingCapabilities>> getRangingCapabilities() override {
+      auto __result = _swiftPart.getRangingCapabilities();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> startRangingSession(const std::string& deviceId, const RangingOptions& options) override {
+      auto __result = _swiftPart.startRangingSession(deviceId, std::forward<decltype(options)>(options));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> stopRangingSession(const std::string& deviceId) override {
+      auto __result = _swiftPart.stopRangingSession(deviceId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<LinkStatus>> getLinkStatus(const std::string& deviceId, LinkTransport transport) override {
+      auto __result = _swiftPart.getLinkStatus(deviceId, static_cast<int>(transport));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> cancelBond(const std::string& deviceId) override {
+      auto __result = _swiftPart.cancelBond(deviceId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> disconnectAcl(const std::string& deviceId, AclTransport transport) override {
+      auto __result = _swiftPart.disconnectAcl(deviceId, static_cast<int>(transport));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<double>> getAppearance(const std::string& deviceId) override {
+      auto __result = _swiftPart.getAppearance(deviceId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> startSystemConnectionEvents(const SystemConnectionEventOptions& options) override {
+      auto __result = _swiftPart.startSystemConnectionEvents(std::forward<decltype(options)>(options));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void stopSystemConnectionEvents() override {
+      auto __result = _swiftPart.stopSystemConnectionEvents();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline std::shared_ptr<Promise<bool>> getAncsAuthorization(const std::string& deviceId) override {
+      auto __result = _swiftPart.getAncsAuthorization(deviceId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<double>> getMaximumUpdateValueLength(const std::string& centralId) override {
+      auto __result = _swiftPart.getMaximumUpdateValueLength(centralId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setDesiredConnectionLatency(const std::string& centralId, ConnectionLatency latency) override {
+      auto __result = _swiftPart.setDesiredConnectionLatency(centralId, static_cast<int>(latency));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readCharacteristicBytes(const std::string& deviceId, const std::string& serviceUUID, const std::string& characteristicUUID) override {
       auto __result = _swiftPart.readCharacteristicBytes(deviceId, serviceUUID, characteristicUUID);
       if (__result.hasError()) [[unlikely]] {
@@ -761,6 +938,30 @@ namespace margelo::nitro::munimbluetooth {
     }
     inline std::shared_ptr<Promise<void>> removeAssociatedDevice(const std::string& associationId) override {
       auto __result = _swiftPart.removeAssociatedDevice(associationId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> renameAssociatedDevice(const std::string& associationId) override {
+      auto __result = _swiftPart.renameAssociatedDevice(associationId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> startObservingDevicePresence(const std::string& associationId) override {
+      auto __result = _swiftPart.startObservingDevicePresence(associationId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> stopObservingDevicePresence(const std::string& associationId) override {
+      auto __result = _swiftPart.stopObservingDevicePresence(associationId);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

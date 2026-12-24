@@ -15,8 +15,10 @@
 #include "JAdvertisingDataTypes.hpp"
 #include "JBluetoothPhy.hpp"
 #include "JManufacturerDataEntry.hpp"
+#include "JPeriodicAdvertisingOptions.hpp"
 #include "JServiceDataEntry.hpp"
 #include "ManufacturerDataEntry.hpp"
+#include "PeriodicAdvertisingOptions.hpp"
 #include "ServiceDataEntry.hpp"
 #include <optional>
 #include <string>
@@ -73,6 +75,16 @@ namespace margelo::nitro::munimbluetooth {
       jni::local_ref<JBluetoothPhy> primaryPhy = this->getFieldValue(fieldPrimaryPhy);
       static const auto fieldSecondaryPhy = clazz->getField<JBluetoothPhy>("secondaryPhy");
       jni::local_ref<JBluetoothPhy> secondaryPhy = this->getFieldValue(fieldSecondaryPhy);
+      static const auto fieldDiscoverable = clazz->getField<jni::JBoolean>("discoverable");
+      jni::local_ref<jni::JBoolean> discoverable = this->getFieldValue(fieldDiscoverable);
+      static const auto fieldScanResponseData = clazz->getField<JAdvertisingDataTypes>("scanResponseData");
+      jni::local_ref<JAdvertisingDataTypes> scanResponseData = this->getFieldValue(fieldScanResponseData);
+      static const auto fieldDurationMs = clazz->getField<jni::JDouble>("durationMs");
+      jni::local_ref<jni::JDouble> durationMs = this->getFieldValue(fieldDurationMs);
+      static const auto fieldMaxEvents = clazz->getField<jni::JDouble>("maxEvents");
+      jni::local_ref<jni::JDouble> maxEvents = this->getFieldValue(fieldMaxEvents);
+      static const auto fieldPeriodic = clazz->getField<JPeriodicAdvertisingOptions>("periodic");
+      jni::local_ref<JPeriodicAdvertisingOptions> periodic = this->getFieldValue(fieldPeriodic);
       return ExtendedAdvertisingOptions(
         serviceUUIDs != nullptr ? std::make_optional([&](auto&& __input) {
           size_t __size = __input->size();
@@ -107,7 +119,12 @@ namespace margelo::nitro::munimbluetooth {
         txPowerLevel != nullptr ? std::make_optional(txPowerLevel->value()) : std::nullopt,
         maxTxPower != nullptr ? std::make_optional(static_cast<bool>(maxTxPower->value())) : std::nullopt,
         primaryPhy != nullptr ? std::make_optional(primaryPhy->toCpp()) : std::nullopt,
-        secondaryPhy != nullptr ? std::make_optional(secondaryPhy->toCpp()) : std::nullopt
+        secondaryPhy != nullptr ? std::make_optional(secondaryPhy->toCpp()) : std::nullopt,
+        discoverable != nullptr ? std::make_optional(static_cast<bool>(discoverable->value())) : std::nullopt,
+        scanResponseData != nullptr ? std::make_optional(scanResponseData->toCpp()) : std::nullopt,
+        durationMs != nullptr ? std::make_optional(durationMs->value()) : std::nullopt,
+        maxEvents != nullptr ? std::make_optional(maxEvents->value()) : std::nullopt,
+        periodic != nullptr ? std::make_optional(periodic->toCpp()) : std::nullopt
       );
     }
 
@@ -117,7 +134,7 @@ namespace margelo::nitro::munimbluetooth {
      */
     [[maybe_unused]]
     static jni::local_ref<JExtendedAdvertisingOptions::javaobject> fromCpp(const ExtendedAdvertisingOptions& value) {
-      using JSignature = JExtendedAdvertisingOptions(jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JArrayClass<JManufacturerDataEntry>>, jni::alias_ref<JAdvertisingDataTypes>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JBluetoothPhy>, jni::alias_ref<JBluetoothPhy>);
+      using JSignature = JExtendedAdvertisingOptions(jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JArrayClass<JManufacturerDataEntry>>, jni::alias_ref<JAdvertisingDataTypes>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JBluetoothPhy>, jni::alias_ref<JBluetoothPhy>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JAdvertisingDataTypes>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JPeriodicAdvertisingOptions>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -155,7 +172,12 @@ namespace margelo::nitro::munimbluetooth {
         value.txPowerLevel.has_value() ? jni::JDouble::valueOf(value.txPowerLevel.value()) : nullptr,
         value.maxTxPower.has_value() ? jni::JBoolean::valueOf(value.maxTxPower.value()) : nullptr,
         value.primaryPhy.has_value() ? JBluetoothPhy::fromCpp(value.primaryPhy.value()) : nullptr,
-        value.secondaryPhy.has_value() ? JBluetoothPhy::fromCpp(value.secondaryPhy.value()) : nullptr
+        value.secondaryPhy.has_value() ? JBluetoothPhy::fromCpp(value.secondaryPhy.value()) : nullptr,
+        value.discoverable.has_value() ? jni::JBoolean::valueOf(value.discoverable.value()) : nullptr,
+        value.scanResponseData.has_value() ? JAdvertisingDataTypes::fromCpp(value.scanResponseData.value()) : nullptr,
+        value.durationMs.has_value() ? jni::JDouble::valueOf(value.durationMs.value()) : nullptr,
+        value.maxEvents.has_value() ? jni::JDouble::valueOf(value.maxEvents.value()) : nullptr,
+        value.periodic.has_value() ? JPeriodicAdvertisingOptions::fromCpp(value.periodic.value()) : nullptr
       );
     }
   };

@@ -76,6 +76,17 @@ export interface BLEDevice {
   manufacturerDataEntries?: ManufacturerDataEntry[]
   txPowerLevel?: number
   isConnectable?: boolean
+  /** Android 8+: PHY the primary advertisement was received on. */
+  primaryPhy?: BluetoothPhy
+  /** Android 8+: PHY of the auxiliary packet; absent for legacy advertising. */
+  secondaryPhy?: BluetoothPhy
+  /** Android 8+: advertising set id (0...15), when the advertiser sends one. */
+  advertisingSid?: number
+  /**
+   * Android 8+: interval in milliseconds of the periodic advertising train the
+   * device announces. Absent when it does not advertise periodically.
+   */
+  periodicAdvertisingIntervalMs?: number
 }
 
 // Scan mode type
@@ -86,6 +97,12 @@ export type ScanCallbackType = 'allMatches' | 'firstMatch' | 'matchLost'
 
 /** Android ScanSettings match mode. */
 export type ScanMatchMode = 'aggressive' | 'sticky'
+
+/**
+ * Android 16 QPR2+ (API 36.1) ScanSettings scan type. `active` asks for scan
+ * responses; `passive` only listens, which saves power.
+ */
+export type ScanType = 'active' | 'passive'
 
 /** Android ScanSettings PHY (only used when `legacy` is false). */
 export type ScanPhy = 'le1m' | 'leCoded' | 'allSupported'
@@ -140,6 +157,11 @@ export interface ScanOptions {
   legacy?: boolean
   /** Android 8+: PHY to scan on when legacy is false. */
   phy?: ScanPhy
+  /**
+   * Android 16 QPR2+ (API 36.1): active or passive scanning
+   * (ScanSettings.Builder.setScanType). Ignored elsewhere.
+   */
+  scanType?: ScanType
 }
 
 export interface GATTDescriptor {
@@ -267,6 +289,34 @@ export interface ConnectOptions {
    * Android.
    */
   enableTransportBridging?: boolean
+  /**
+   * iOS: wait this long before starting the connection
+   * (CBConnectPeripheralOptionStartDelayKey, whole seconds). Ignored on
+   * Android.
+   */
+  startDelayMs?: number
+  /**
+   * Android 17 QPR2+ (API 37.2), with autoConnect: only connect once the
+   * signal is stronger than this many dBm (-127...20). A preference the
+   * controller may ignore; pathlossThresholdDb wins when both are set.
+   */
+  rssiThresholdDbm?: number
+  /**
+   * Android 17 QPR2+ (API 37.2), with autoConnect: only connect once the path
+   * loss is below this many dB (0...100). A preference the controller may
+   * ignore.
+   */
+  pathlossThresholdDb?: number
+  /**
+   * Android 17+ (API 37): negotiate the largest MTU right after connecting
+   * (the system default). Pass false to keep the MTU until requestMTU().
+   */
+  automaticMtu?: boolean
+  /**
+   * Android 17+ (API 37): use an existing link without holding it open; the
+   * connection ends when no other GATT client needs it. Defaults to false.
+   */
+  opportunistic?: boolean
 }
 
 /**
@@ -290,8 +340,9 @@ export interface SystemConnectedDevice {
 /** One accessory filter for showDevicePicker(). */
 export interface DevicePickerFilter {
   /**
-   * Advertised service UUID. Required on iOS (AccessorySetupKit needs it and
-   * it must be listed in NSAccessorySetupBluetoothServices).
+   * Advertised service UUID. On iOS every filter needs this or a
+   * manufacturerId, and it must be listed in
+   * NSAccessorySetupBluetoothServices.
    */
   serviceUUID?: string
   /**
@@ -299,13 +350,22 @@ export interface DevicePickerFilter {
    * name must contain it (ASDiscoveryDescriptor.bluetoothNameSubstring).
    */
   namePrefix?: string
-  /** Android only: Bluetooth SIG company identifier of manufacturer data. */
+  /**
+   * Bluetooth SIG company identifier of manufacturer data. On iOS it must be
+   * listed in NSAccessorySetupBluetoothCompanyIdentifiers.
+   */
   manufacturerId?: number
-  /** Android only: hex manufacturer payload prefix. Requires manufacturerId. */
+  /** Hex manufacturer payload to match. Requires manufacturerId. */
   manufacturerData?: string
-  /** Android only: hex bit mask for manufacturerData, same length. */
+  /** Hex bit mask for manufacturerData, same length. */
   manufacturerDataMask?: string
 }
+
+/**
+ * How long the iOS 26+ accessory picker keeps looking before it gives up.
+ * `unbounded` needs iOS 26.1.
+ */
+export type DevicePickerTimeout = 'short' | 'medium' | 'long' | 'unbounded'
 
 export interface DevicePickerOptions {
   /** At least one filter. Android ORs them; iOS shows one picker item each. */
@@ -318,6 +378,20 @@ export interface DevicePickerOptions {
    * iOS.
    */
   singleDevice?: boolean
+  /** iOS 26+: how long the picker searches. Ignored on Android. */
+  discoveryTimeout?: DevicePickerTimeout
+  /**
+   * iOS: only offer accessories right next to the phone
+   * (ASDiscoveryDescriptor.Range.immediate). Ignored on Android.
+   */
+  nearbyOnly?: boolean
+  /** iOS: let the user rename the accessory during setup. Ignored on Android. */
+  allowRename?: boolean
+  /**
+   * iOS: tell the user to finish setting up in the app afterwards. Ignored on
+   * Android.
+   */
+  finishSetupInApp?: boolean
 }
 
 /**
@@ -372,6 +446,97 @@ export interface BondedDevice {
   type: BluetoothDeviceType
 }
 
+/** Physical transport of a dual-mode link. */
+export type LinkTransport = 'le' | 'bredr'
+
+/** Transport for disconnectAcl(); `auto` drops every link to the device. */
+export type AclTransport = 'auto' | 'le' | 'bredr'
+
+/** Security state of the link to one device, from getLinkStatus(). */
+export interface LinkStatus {
+  /** Any app or the system has an open connection on this transport. */
+  connected: boolean
+  encrypted: boolean
+  /** `e0`, `aes` or `unknown`; absent while the link is not encrypted. */
+  encryptionAlgorithm?: string
+  /** Encryption key size in bytes. */
+  keySize?: number
+  /** Bonded on this transport. Before Android 17 (API 37): on any transport. */
+  bonded: boolean
+  /**
+   * Android 17+ (API 37): how the bond was made: `bredrLegacy`, `bredrSsp`,
+   * `leLegacy`, `secureConnections` or `unknown`.
+   */
+  pairingAlgorithm?: string
+  /** `bondKeyMissing` reports since the last successful encrypted connection. */
+  keyMissingCount: number
+}
+
+/** Which measurement a ranging session uses. */
+export type RangingTechnology = 'channelSounding' | 'rssi'
+
+/**
+ * Role of this device in a ranging session. Only the initiator receives
+ * results.
+ */
+export type RangingRole = 'initiator' | 'responder'
+
+/** How often results arrive; see the README for the intervals. */
+export type RangingUpdateRate = 'normal' | 'infrequent' | 'frequent'
+
+export type RangingEnvironment = 'unknown' | 'indoor' | 'outdoor'
+
+export type RangingSight = 'unknown' | 'lineOfSight' | 'nonLineOfSight'
+
+/** Why a ranging technology can or cannot be used right now. */
+export type RangingAvailability =
+  | 'available'
+  | 'unsupported'
+  | 'disabledByUser'
+  | 'disabledByRegulation'
+  | 'disabledByPolicy'
+
+export interface RangingOptions {
+  /** Defaults to 'channelSounding'. iOS has no 'rssi' sessions. */
+  technology?: RangingTechnology
+  /** Defaults to 'initiator', the only role on iOS. */
+  role?: RangingRole
+  /** Android only. Defaults to 'normal'. */
+  updateRate?: RangingUpdateRate
+  /**
+   * Android Channel Sounding security level, 1 (default) or 4. Check
+   * getRangingCapabilities().channelSoundingSecurityLevels.
+   */
+  securityLevel?: number
+  /** Android Channel Sounding hint about the surroundings. */
+  environment?: RangingEnvironment
+  /** Android Channel Sounding hint about obstacles. */
+  sight?: RangingSight
+  /** Android: end the session after this many measurements (1...65535). */
+  measurementLimit?: number
+}
+
+export interface RangingCapabilities {
+  channelSounding: RangingAvailability
+  rssi: RangingAvailability
+  /** Android: Channel Sounding security levels the hardware supports. */
+  channelSoundingSecurityLevels: number[]
+}
+
+/** Peripheral role: connection latency to ask a central for. */
+export type ConnectionLatency = 'low' | 'medium' | 'high'
+
+export interface SystemConnectionEventOptions {
+  /**
+   * iOS: report peripherals exposing any of these services. iOS needs
+   * serviceUUIDs or deviceIds. Android cannot filter by service and ignores
+   * this.
+   */
+  serviceUUIDs?: string[]
+  /** Only report these devices. */
+  deviceIds?: string[]
+}
+
 export interface BluetoothCapabilities {
   platform: string
   supportsBleCentral: boolean
@@ -387,11 +552,27 @@ export interface BluetoothCapabilities {
   supportsBackgroundBle: boolean
   supportsMultipeerConnectivity: boolean
   /**
-   * iOS 27+: CBCentralManager.supports(.channelSounding) — the hardware and
-   * region support Bluetooth Channel Sounding (N1-chip iPhone). Always false
-   * on Android and older iOS.
+   * The hardware supports Bluetooth Channel Sounding. iOS 27+:
+   * CBCentralManager.supports(.channelSounding) (N1-chip iPhone, region).
+   * Android 16+: PackageManager.FEATURE_BLUETOOTH_LE_CHANNEL_SOUNDING. Use
+   * getRangingCapabilities() to learn whether it is currently enabled.
    */
   supportsChannelSounding: boolean
+  /** Android 16+ (API 36): RSSI ranging sessions through RangingManager. */
+  supportsRssiRanging: boolean
+  /**
+   * The hardware can receive extended advertisements. iOS:
+   * CBCentralManager.supports(.extendedScanAndConnect). Android 8+:
+   * BluetoothAdapter.isLeExtendedAdvertisingSupported.
+   */
+  supportsExtendedScan: boolean
+  /** Android 8+: the controller can send periodic advertising. */
+  supportsPeriodicAdvertising: boolean
+  /**
+   * Android 12+ with companion device setup: startObservingDevicePresence()
+   * is available. Always false on iOS.
+   */
+  supportsDevicePresence: boolean
   /**
    * Android 17+ (API 37): BluetoothAdapter.isLeHighDataThroughputPhySupported()
    * reports FEATURE_SUPPORTED. Always false on iOS and older Android.
@@ -446,6 +627,38 @@ export interface ExtendedAdvertisingOptions {
   maxTxPower?: boolean
   primaryPhy?: BluetoothPhy
   secondaryPhy?: BluetoothPhy
+  /** Android 14+: set the LE General Discoverable flag. Defaults to true. */
+  discoverable?: boolean
+  /** Data for the scan response. Needs scannable: true. */
+  scanResponseData?: AdvertisingDataTypes
+  /**
+   * Stop on its own after this many milliseconds (10 ms steps, at most
+   * 655350). 0 or omitted advertises until stopped.
+   */
+  durationMs?: number
+  /** Stop after this many extended advertising events (0...255, 0 = no limit). */
+  maxEvents?: number
+  /**
+   * Also send a periodic advertising train. Needs a non-connectable,
+   * non-scannable, non-legacy, non-anonymous set and
+   * supportsPeriodicAdvertising.
+   */
+  periodic?: PeriodicAdvertisingOptions
+}
+
+export interface PeriodicAdvertisingOptions {
+  /** 100...81918.75 ms in 1.25 ms steps. Defaults to 100. */
+  intervalMs?: number
+  includeTxPower?: boolean
+  data?: AdvertisingDataTypes
+}
+
+/** New payloads for a running advertising set; omitted ones stay as they are. */
+export interface ExtendedAdvertisingUpdate {
+  advertisingData?: AdvertisingDataTypes
+  scanResponseData?: AdvertisingDataTypes
+  /** Only for sets started with `periodic`. */
+  periodicData?: AdvertisingDataTypes
 }
 
 export interface BackgroundSessionOptions {
@@ -841,6 +1054,42 @@ export interface MunimBluetooth
   stopExtendedAdvertising(advertisingId: string): void
 
   /**
+   * Replace payloads of a running advertising set without restarting it.
+   * Resolves once the controller took every payload given. Android 8+.
+   */
+  updateExtendedAdvertising(
+    advertisingId: string,
+    update: ExtendedAdvertisingUpdate
+  ): Promise<void>
+
+  /**
+   * Pause or resume an advertising set, keeping its data and its random
+   * address. Android 8+.
+   */
+  setExtendedAdvertisingEnabled(
+    advertisingId: string,
+    enabled: boolean,
+    durationMs: number,
+    maxEvents: number
+  ): Promise<void>
+
+  /**
+   * Change PHY, interval, TX power and the other parameters of a set. The set
+   * must be paused with setExtendedAdvertisingEnabled(id, false) first. Data
+   * fields of the options are ignored. Android 8+.
+   */
+  setExtendedAdvertisingParameters(
+    advertisingId: string,
+    options: ExtendedAdvertisingOptions
+  ): Promise<void>
+
+  /** Start or stop the periodic train of a set started with `periodic`. */
+  setPeriodicAdvertisingEnabled(
+    advertisingId: string,
+    enabled: boolean
+  ): Promise<void>
+
+  /**
    * Publish a local L2CAP channel where supported. Encryption is required by
    * default; pass false explicitly to publish an insecure channel.
    */
@@ -986,21 +1235,99 @@ export interface MunimBluetooth
   requestSubrateMode(deviceId: string, mode: SubrateMode): Promise<void>
 
   /**
-   * Start a Bluetooth Channel Sounding (distance ranging) session with a
-   * connected peripheral. iOS 27+ on hardware that reports
-   * `supportsChannelSounding` (N1-chip iPhone with a Bluetooth 6 Channel
-   * Sounding accessory); foreground only. Results arrive as
-   * `channelSoundingResults` events, the end of the session as
-   * `channelSoundingCompleted`. Rejects as unsupported elsewhere.
-   *
-   * The session always uses the initiator role, the only role iOS 27 offers.
+   * Start a Bluetooth Channel Sounding (distance ranging) session as the
+   * initiator, with a connected peripheral. iOS 27+ or Android 16+ (API 36)
+   * on hardware that reports `supportsChannelSounding`; foreground only.
+   * Results arrive as `channelSoundingResults` events, the end of the session
+   * as `channelSoundingCompleted`. Rejects as unsupported elsewhere. Same as
+   * startRangingSession() with the default options.
    */
   startChannelSoundingSession(deviceId: string): Promise<void>
 
   /**
-   * Cancel the active Channel Sounding session with a peripheral. iOS 27+.
+   * Cancel the active Channel Sounding session with a peripheral.
    */
   stopChannelSoundingSession(deviceId: string): Promise<void>
+
+  /**
+   * Whether each ranging technology can be used right now. Android 16+
+   * RangingManager capabilities; iOS 27+ reports Channel Sounding only.
+   */
+  getRangingCapabilities(): Promise<RangingCapabilities>
+
+  /**
+   * Measure the distance to a device. Android 16+ (API 36):
+   * android.ranging.RangingManager with Channel Sounding or RSSI, needs the
+   * RANGING permission. iOS 27+: Channel Sounding. Resolves once the session
+   * is open; `rangingResults` and `rangingStopped` events follow.
+   */
+  startRangingSession(deviceId: string, options: RangingOptions): Promise<void>
+
+  /** End the ranging session with a device. */
+  stopRangingSession(deviceId: string): Promise<void>
+
+  // ========== Link details ==========
+
+  /**
+   * Encryption and bond details of the link to a device. Android 16 QPR2+
+   * (API 36.1); rejects as unsupported elsewhere.
+   */
+  getLinkStatus(deviceId: string, transport: LinkTransport): Promise<LinkStatus>
+
+  /**
+   * Cancel a bonding attempt started with createBond(). Android 17+ (API 37).
+   */
+  cancelBond(deviceId: string): Promise<void>
+
+  /**
+   * Drop the physical link to a device, including connections of other apps.
+   * Android 17 QPR2+ (API 37.2), only for devices associated through
+   * showDevicePicker(). Resolves once the request was accepted; the drop
+   * itself arrives as `systemConnectionChanged` when
+   * startSystemConnectionEvents() is on.
+   */
+  disconnectAcl(deviceId: string, transport: AclTransport): Promise<void>
+
+  /**
+   * GAP appearance value the system cached for a device, 0 when unknown.
+   * Android 17 QPR2+ (API 37.2); rejects as unsupported elsewhere.
+   */
+  getAppearance(deviceId: string): Promise<number>
+
+  /**
+   * Report devices connecting to or disconnecting from the phone through any
+   * app, as `systemConnectionChanged` events. iOS:
+   * registerForConnectionEvents(options:). Android: ACL broadcasts.
+   */
+  startSystemConnectionEvents(
+    options: SystemConnectionEventOptions
+  ): Promise<void>
+
+  /** Stop `systemConnectionChanged` events. */
+  stopSystemConnectionEvents(): void
+
+  /**
+   * iOS 13+: whether the user lets this accessory read notifications (ANCS).
+   * Rejects as unsupported on Android.
+   */
+  getAncsAuthorization(deviceId: string): Promise<boolean>
+
+  /**
+   * Peripheral role: longest value one notification to this central can
+   * carry. iOS: CBCentral.maximumUpdateValueLength (the central must be
+   * subscribed). Android: negotiated MTU minus 3.
+   */
+  getMaximumUpdateValueLength(centralId: string): Promise<number>
+
+  /**
+   * Peripheral role, iOS: ask for a connection latency with a subscribed
+   * central (CBPeripheralManager.setDesiredConnectionLatency). Rejects as
+   * unsupported on Android.
+   */
+  setDesiredConnectionLatency(
+    centralId: string,
+    latency: ConnectionLatency
+  ): Promise<void>
 
   // ========== Binary fast path ==========
 
@@ -1100,6 +1427,22 @@ export interface MunimBluetooth
 
   /** Revoke a device granted through showDevicePicker(). */
   removeAssociatedDevice(associationId: string): Promise<void>
+
+  /**
+   * iOS 18+: show the system sheet that renames an accessory. Rejects as
+   * unsupported on Android.
+   */
+  renameAssociatedDevice(associationId: string): Promise<void>
+
+  /**
+   * Android 12+: let the system watch for an associated device and report
+   * `devicePresenceChanged`, waking the app when it is not running. Needs the
+   * REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE permission.
+   */
+  startObservingDevicePresence(associationId: string): Promise<void>
+
+  /** Stop watching for an associated device. */
+  stopObservingDevicePresence(associationId: string): Promise<void>
 
   // ========== Event Management ==========
 

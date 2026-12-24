@@ -34,6 +34,8 @@ namespace margelo::nitro::munimbluetooth { struct CharacteristicValue; }
 namespace margelo::nitro::munimbluetooth { struct DescriptorValue; }
 // Forward declaration of `DevicePickerFilter` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
+// Forward declaration of `DevicePickerTimeout` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class DevicePickerTimeout; }
 // Forward declaration of `GATTCharacteristicPermission` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class GATTCharacteristicPermission; }
 // Forward declaration of `GATTCharacteristic` to properly resolve imports.
@@ -48,6 +50,8 @@ namespace margelo::nitro::munimbluetooth { struct GATTService; }
 namespace margelo::nitro::munimbluetooth { class HybridMunimBluetoothSpec; }
 // Forward declaration of `L2CAPChannel` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct L2CAPChannel; }
+// Forward declaration of `LinkStatus` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct LinkStatus; }
 // Forward declaration of `LocalNetworkPermissionState` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class LocalNetworkPermissionState; }
 // Forward declaration of `ManufacturerDataEntry` to properly resolve imports.
@@ -60,10 +64,26 @@ namespace margelo::nitro::munimbluetooth { enum class MultipeerEncryptionPrefere
 namespace margelo::nitro::munimbluetooth { enum class MultipeerPeerState; }
 // Forward declaration of `MultipeerPeer` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct MultipeerPeer; }
+// Forward declaration of `PeriodicAdvertisingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct PeriodicAdvertisingOptions; }
 // Forward declaration of `PeripheralRequestMode` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class PeripheralRequestMode; }
 // Forward declaration of `PhyStatus` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct PhyStatus; }
+// Forward declaration of `RangingAvailability` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingAvailability; }
+// Forward declaration of `RangingCapabilities` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingCapabilities; }
+// Forward declaration of `RangingEnvironment` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingEnvironment; }
+// Forward declaration of `RangingRole` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingRole; }
+// Forward declaration of `RangingSight` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingSight; }
+// Forward declaration of `RangingTechnology` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingTechnology; }
+// Forward declaration of `RangingUpdateRate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingUpdateRate; }
 // Forward declaration of `ScanCallbackType` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ScanCallbackType; }
 // Forward declaration of `ScanMatchMode` to properly resolve imports.
@@ -72,6 +92,8 @@ namespace margelo::nitro::munimbluetooth { enum class ScanMatchMode; }
 namespace margelo::nitro::munimbluetooth { enum class ScanMode; }
 // Forward declaration of `ScanPhy` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ScanPhy; }
+// Forward declaration of `ScanType` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ScanType; }
 // Forward declaration of `ServiceDataEntry` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ServiceDataEntry; }
 // Forward declaration of `SystemConnectedDevice` to properly resolve imports.
@@ -94,6 +116,7 @@ namespace MunimBluetooth { class HybridMunimBluetoothSpec_cxx; }
 #include "CharacteristicValue.hpp"
 #include "DescriptorValue.hpp"
 #include "DevicePickerFilter.hpp"
+#include "DevicePickerTimeout.hpp"
 #include "GATTCharacteristic.hpp"
 #include "GATTCharacteristicPermission.hpp"
 #include "GATTDescriptor.hpp"
@@ -101,18 +124,28 @@ namespace MunimBluetooth { class HybridMunimBluetoothSpec_cxx; }
 #include "GATTService.hpp"
 #include "HybridMunimBluetoothSpec.hpp"
 #include "L2CAPChannel.hpp"
+#include "LinkStatus.hpp"
 #include "LocalNetworkPermissionState.hpp"
 #include "ManufacturerDataEntry.hpp"
 #include "MultipeerDiscoveryInfoEntry.hpp"
 #include "MultipeerEncryptionPreference.hpp"
 #include "MultipeerPeer.hpp"
 #include "MultipeerPeerState.hpp"
+#include "PeriodicAdvertisingOptions.hpp"
 #include "PeripheralRequestMode.hpp"
 #include "PhyStatus.hpp"
+#include "RangingAvailability.hpp"
+#include "RangingCapabilities.hpp"
+#include "RangingEnvironment.hpp"
+#include "RangingRole.hpp"
+#include "RangingSight.hpp"
+#include "RangingTechnology.hpp"
+#include "RangingUpdateRate.hpp"
 #include "ScanCallbackType.hpp"
 #include "ScanMatchMode.hpp"
 #include "ScanMode.hpp"
 #include "ScanPhy.hpp"
+#include "ScanType.hpp"
 #include "ServiceDataEntry.hpp"
 #include "SystemConnectedDevice.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
@@ -578,6 +611,21 @@ namespace margelo::nitro::munimbluetooth::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<ScanType>
+  /**
+   * Specialized version of `std::optional<ScanType>`.
+   */
+  using std__optional_ScanType_ = std::optional<ScanType>;
+  inline std::optional<ScanType> create_std__optional_ScanType_(const ScanType& value) noexcept {
+    return std::optional<ScanType>(value);
+  }
+  inline bool has_value_std__optional_ScanType_(const std::optional<ScanType>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline ScanType get_std__optional_ScanType_(const std::optional<ScanType>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<std::vector<GATTService>>>
   /**
    * Specialized version of `std::shared_ptr<Promise<std::vector<GATTService>>>`.
@@ -955,6 +1003,21 @@ namespace margelo::nitro::munimbluetooth::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<PeriodicAdvertisingOptions>
+  /**
+   * Specialized version of `std::optional<PeriodicAdvertisingOptions>`.
+   */
+  using std__optional_PeriodicAdvertisingOptions_ = std::optional<PeriodicAdvertisingOptions>;
+  inline std::optional<PeriodicAdvertisingOptions> create_std__optional_PeriodicAdvertisingOptions_(const PeriodicAdvertisingOptions& value) noexcept {
+    return std::optional<PeriodicAdvertisingOptions>(value);
+  }
+  inline bool has_value_std__optional_PeriodicAdvertisingOptions_(const std::optional<PeriodicAdvertisingOptions>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline PeriodicAdvertisingOptions get_std__optional_PeriodicAdvertisingOptions_(const std::optional<PeriodicAdvertisingOptions>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<L2CAPChannel>>
   /**
    * Specialized version of `std::shared_ptr<Promise<L2CAPChannel>>`.
@@ -1107,6 +1170,160 @@ namespace margelo::nitro::munimbluetooth::bridge::swift {
   Func_void_std__vector_MultipeerPeer_ create_Func_void_std__vector_MultipeerPeer_(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__vector_MultipeerPeer__Wrapper wrap_Func_void_std__vector_MultipeerPeer_(Func_void_std__vector_MultipeerPeer_ value) noexcept {
     return Func_void_std__vector_MultipeerPeer__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<double>
+  /**
+   * Specialized version of `std::vector<double>`.
+   */
+  using std__vector_double_ = std::vector<double>;
+  inline std::vector<double> create_std__vector_double_(size_t size) noexcept {
+    std::vector<double> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<RangingCapabilities>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<RangingCapabilities>>`.
+   */
+  using std__shared_ptr_Promise_RangingCapabilities__ = std::shared_ptr<Promise<RangingCapabilities>>;
+  inline std::shared_ptr<Promise<RangingCapabilities>> create_std__shared_ptr_Promise_RangingCapabilities__() noexcept {
+    return Promise<RangingCapabilities>::create();
+  }
+  inline PromiseHolder<RangingCapabilities> wrap_std__shared_ptr_Promise_RangingCapabilities__(std::shared_ptr<Promise<RangingCapabilities>> promise) noexcept {
+    return PromiseHolder<RangingCapabilities>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const RangingCapabilities& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const RangingCapabilities&)>`.
+   */
+  using Func_void_RangingCapabilities = std::function<void(const RangingCapabilities& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const RangingCapabilities& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_RangingCapabilities_Wrapper final {
+  public:
+    explicit Func_void_RangingCapabilities_Wrapper(std::function<void(const RangingCapabilities& /* result */)>&& func): _function(std::make_unique<std::function<void(const RangingCapabilities& /* result */)>>(std::move(func))) {}
+    inline void call(RangingCapabilities result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const RangingCapabilities& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_RangingCapabilities create_Func_void_RangingCapabilities(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_RangingCapabilities_Wrapper wrap_Func_void_RangingCapabilities(Func_void_RangingCapabilities value) noexcept {
+    return Func_void_RangingCapabilities_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<RangingTechnology>
+  /**
+   * Specialized version of `std::optional<RangingTechnology>`.
+   */
+  using std__optional_RangingTechnology_ = std::optional<RangingTechnology>;
+  inline std::optional<RangingTechnology> create_std__optional_RangingTechnology_(const RangingTechnology& value) noexcept {
+    return std::optional<RangingTechnology>(value);
+  }
+  inline bool has_value_std__optional_RangingTechnology_(const std::optional<RangingTechnology>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline RangingTechnology get_std__optional_RangingTechnology_(const std::optional<RangingTechnology>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<RangingRole>
+  /**
+   * Specialized version of `std::optional<RangingRole>`.
+   */
+  using std__optional_RangingRole_ = std::optional<RangingRole>;
+  inline std::optional<RangingRole> create_std__optional_RangingRole_(const RangingRole& value) noexcept {
+    return std::optional<RangingRole>(value);
+  }
+  inline bool has_value_std__optional_RangingRole_(const std::optional<RangingRole>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline RangingRole get_std__optional_RangingRole_(const std::optional<RangingRole>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<RangingUpdateRate>
+  /**
+   * Specialized version of `std::optional<RangingUpdateRate>`.
+   */
+  using std__optional_RangingUpdateRate_ = std::optional<RangingUpdateRate>;
+  inline std::optional<RangingUpdateRate> create_std__optional_RangingUpdateRate_(const RangingUpdateRate& value) noexcept {
+    return std::optional<RangingUpdateRate>(value);
+  }
+  inline bool has_value_std__optional_RangingUpdateRate_(const std::optional<RangingUpdateRate>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline RangingUpdateRate get_std__optional_RangingUpdateRate_(const std::optional<RangingUpdateRate>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<RangingEnvironment>
+  /**
+   * Specialized version of `std::optional<RangingEnvironment>`.
+   */
+  using std__optional_RangingEnvironment_ = std::optional<RangingEnvironment>;
+  inline std::optional<RangingEnvironment> create_std__optional_RangingEnvironment_(const RangingEnvironment& value) noexcept {
+    return std::optional<RangingEnvironment>(value);
+  }
+  inline bool has_value_std__optional_RangingEnvironment_(const std::optional<RangingEnvironment>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline RangingEnvironment get_std__optional_RangingEnvironment_(const std::optional<RangingEnvironment>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<RangingSight>
+  /**
+   * Specialized version of `std::optional<RangingSight>`.
+   */
+  using std__optional_RangingSight_ = std::optional<RangingSight>;
+  inline std::optional<RangingSight> create_std__optional_RangingSight_(const RangingSight& value) noexcept {
+    return std::optional<RangingSight>(value);
+  }
+  inline bool has_value_std__optional_RangingSight_(const std::optional<RangingSight>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline RangingSight get_std__optional_RangingSight_(const std::optional<RangingSight>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<LinkStatus>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<LinkStatus>>`.
+   */
+  using std__shared_ptr_Promise_LinkStatus__ = std::shared_ptr<Promise<LinkStatus>>;
+  inline std::shared_ptr<Promise<LinkStatus>> create_std__shared_ptr_Promise_LinkStatus__() noexcept {
+    return Promise<LinkStatus>::create();
+  }
+  inline PromiseHolder<LinkStatus> wrap_std__shared_ptr_Promise_LinkStatus__(std::shared_ptr<Promise<LinkStatus>> promise) noexcept {
+    return PromiseHolder<LinkStatus>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const LinkStatus& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const LinkStatus&)>`.
+   */
+  using Func_void_LinkStatus = std::function<void(const LinkStatus& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const LinkStatus& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_LinkStatus_Wrapper final {
+  public:
+    explicit Func_void_LinkStatus_Wrapper(std::function<void(const LinkStatus& /* result */)>&& func): _function(std::make_unique<std::function<void(const LinkStatus& /* result */)>>(std::move(func))) {}
+    inline void call(LinkStatus result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const LinkStatus& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_LinkStatus create_Func_void_LinkStatus(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_LinkStatus_Wrapper wrap_Func_void_LinkStatus(Func_void_LinkStatus value) noexcept {
+    return Func_void_LinkStatus_Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>
@@ -1297,6 +1514,21 @@ namespace margelo::nitro::munimbluetooth::bridge::swift {
     std::vector<DevicePickerFilter> vector;
     vector.reserve(size);
     return vector;
+  }
+  
+  // pragma MARK: std::optional<DevicePickerTimeout>
+  /**
+   * Specialized version of `std::optional<DevicePickerTimeout>`.
+   */
+  using std__optional_DevicePickerTimeout_ = std::optional<DevicePickerTimeout>;
+  inline std::optional<DevicePickerTimeout> create_std__optional_DevicePickerTimeout_(const DevicePickerTimeout& value) noexcept {
+    return std::optional<DevicePickerTimeout>(value);
+  }
+  inline bool has_value_std__optional_DevicePickerTimeout_(const std::optional<DevicePickerTimeout>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline DevicePickerTimeout get_std__optional_DevicePickerTimeout_(const std::optional<DevicePickerTimeout>& optional) noexcept {
+    return optional.value();
   }
   
   // pragma MARK: std::vector<AssociatedDevice>
@@ -1516,6 +1748,24 @@ namespace margelo::nitro::munimbluetooth::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_std__vector_MultipeerPeer____ create_Result_std__shared_ptr_Promise_std__vector_MultipeerPeer____(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::vector<MultipeerPeer>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<RangingCapabilities>>>
+  using Result_std__shared_ptr_Promise_RangingCapabilities___ = Result<std::shared_ptr<Promise<RangingCapabilities>>>;
+  inline Result_std__shared_ptr_Promise_RangingCapabilities___ create_Result_std__shared_ptr_Promise_RangingCapabilities___(const std::shared_ptr<Promise<RangingCapabilities>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<RangingCapabilities>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_RangingCapabilities___ create_Result_std__shared_ptr_Promise_RangingCapabilities___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<RangingCapabilities>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<LinkStatus>>>
+  using Result_std__shared_ptr_Promise_LinkStatus___ = Result<std::shared_ptr<Promise<LinkStatus>>>;
+  inline Result_std__shared_ptr_Promise_LinkStatus___ create_Result_std__shared_ptr_Promise_LinkStatus___(const std::shared_ptr<Promise<LinkStatus>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<LinkStatus>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_LinkStatus___ create_Result_std__shared_ptr_Promise_LinkStatus___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<LinkStatus>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>

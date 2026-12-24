@@ -14,10 +14,12 @@
 #include "JScanMatchMode.hpp"
 #include "JScanMode.hpp"
 #include "JScanPhy.hpp"
+#include "JScanType.hpp"
 #include "ScanCallbackType.hpp"
 #include "ScanMatchMode.hpp"
 #include "ScanMode.hpp"
 #include "ScanPhy.hpp"
+#include "ScanType.hpp"
 #include <optional>
 #include <string>
 #include <vector>
@@ -71,6 +73,8 @@ namespace margelo::nitro::munimbluetooth {
       jni::local_ref<jni::JBoolean> legacy = this->getFieldValue(fieldLegacy);
       static const auto fieldPhy = clazz->getField<JScanPhy>("phy");
       jni::local_ref<JScanPhy> phy = this->getFieldValue(fieldPhy);
+      static const auto fieldScanType = clazz->getField<JScanType>("scanType");
+      jni::local_ref<JScanType> scanType = this->getFieldValue(fieldScanType);
       return ScanOptions(
         serviceUUIDs != nullptr ? std::make_optional([&](auto&& __input) {
           size_t __size = __input->size();
@@ -95,7 +99,8 @@ namespace margelo::nitro::munimbluetooth {
         callbackType != nullptr ? std::make_optional(callbackType->toCpp()) : std::nullopt,
         matchMode != nullptr ? std::make_optional(matchMode->toCpp()) : std::nullopt,
         legacy != nullptr ? std::make_optional(static_cast<bool>(legacy->value())) : std::nullopt,
-        phy != nullptr ? std::make_optional(phy->toCpp()) : std::nullopt
+        phy != nullptr ? std::make_optional(phy->toCpp()) : std::nullopt,
+        scanType != nullptr ? std::make_optional(scanType->toCpp()) : std::nullopt
       );
     }
 
@@ -105,7 +110,7 @@ namespace margelo::nitro::munimbluetooth {
      */
     [[maybe_unused]]
     static jni::local_ref<JScanOptions::javaobject> fromCpp(const ScanOptions& value) {
-      using JSignature = JScanOptions(jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JScanMode>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JScanCallbackType>, jni::alias_ref<JScanMatchMode>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JScanPhy>);
+      using JSignature = JScanOptions(jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JScanMode>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JScanCallbackType>, jni::alias_ref<JScanMatchMode>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JScanPhy>, jni::alias_ref<JScanType>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -133,7 +138,8 @@ namespace margelo::nitro::munimbluetooth {
         value.callbackType.has_value() ? JScanCallbackType::fromCpp(value.callbackType.value()) : nullptr,
         value.matchMode.has_value() ? JScanMatchMode::fromCpp(value.matchMode.value()) : nullptr,
         value.legacy.has_value() ? jni::JBoolean::valueOf(value.legacy.value()) : nullptr,
-        value.phy.has_value() ? JScanPhy::fromCpp(value.phy.value()) : nullptr
+        value.phy.has_value() ? JScanPhy::fromCpp(value.phy.value()) : nullptr,
+        value.scanType.has_value() ? JScanType::fromCpp(value.scanType.value()) : nullptr
       );
     }
   };

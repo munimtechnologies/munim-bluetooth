@@ -8,17 +8,21 @@ import android.os.Build
 internal enum class BluetoothPermission {
     SCAN,
     CONNECT,
-    ADVERTISE
+    ADVERTISE,
+    RANGING
 }
 
 internal object BluetoothPermissionUtils {
     fun requiredPermissions(vararg permissions: BluetoothPermission): Array<String> {
         return when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> permissions.map { permission ->
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> permissions.mapNotNull { permission ->
                 when (permission) {
                     BluetoothPermission.SCAN -> Manifest.permission.BLUETOOTH_SCAN
                     BluetoothPermission.CONNECT -> Manifest.permission.BLUETOOTH_CONNECT
                     BluetoothPermission.ADVERTISE -> Manifest.permission.BLUETOOTH_ADVERTISE
+                    // Android 16+; earlier releases have no ranging API.
+                    BluetoothPermission.RANGING -> Manifest.permission.RANGING
+                        .takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA }
                 }
             }.distinct().toTypedArray()
 

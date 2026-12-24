@@ -8,6 +8,8 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `AclTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class AclTransport; }
 // Forward declaration of `AdvertisingDataTypes` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct AdvertisingDataTypes; }
 // Forward declaration of `AdvertisingOptions` to properly resolve imports.
@@ -36,6 +38,8 @@ namespace margelo::nitro::munimbluetooth { struct CharacteristicNotification; }
 namespace margelo::nitro::munimbluetooth { struct CharacteristicValue; }
 // Forward declaration of `ConnectOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ConnectOptions; }
+// Forward declaration of `ConnectionLatency` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ConnectionLatency; }
 // Forward declaration of `ConnectionPriority` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ConnectionPriority; }
 // Forward declaration of `DescriptorValue` to properly resolve imports.
@@ -44,8 +48,12 @@ namespace margelo::nitro::munimbluetooth { struct DescriptorValue; }
 namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 // Forward declaration of `DevicePickerOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct DevicePickerOptions; }
+// Forward declaration of `DevicePickerTimeout` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class DevicePickerTimeout; }
 // Forward declaration of `ExtendedAdvertisingOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingOptions; }
+// Forward declaration of `ExtendedAdvertisingUpdate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingUpdate; }
 // Forward declaration of `GATTCharacteristicPermission` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class GATTCharacteristicPermission; }
 // Forward declaration of `GATTCharacteristic` to properly resolve imports.
@@ -60,6 +68,10 @@ namespace margelo::nitro::munimbluetooth { struct GATTService; }
 namespace margelo::nitro::munimbluetooth { class HybridMunimBluetoothSpec; }
 // Forward declaration of `L2CAPChannel` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct L2CAPChannel; }
+// Forward declaration of `LinkStatus` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct LinkStatus; }
+// Forward declaration of `LinkTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class LinkTransport; }
 // Forward declaration of `LocalNetworkPermissionState` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class LocalNetworkPermissionState; }
 // Forward declaration of `ManufacturerDataEntry` to properly resolve imports.
@@ -74,6 +86,8 @@ namespace margelo::nitro::munimbluetooth { enum class MultipeerPeerState; }
 namespace margelo::nitro::munimbluetooth { struct MultipeerPeer; }
 // Forward declaration of `MultipeerSessionOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct MultipeerSessionOptions; }
+// Forward declaration of `PeriodicAdvertisingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct PeriodicAdvertisingOptions; }
 // Forward declaration of `PeripheralRequestMode` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class PeripheralRequestMode; }
 // Forward declaration of `PeripheralRequestOptions` to properly resolve imports.
@@ -82,6 +96,22 @@ namespace margelo::nitro::munimbluetooth { struct PeripheralRequestOptions; }
 namespace margelo::nitro::munimbluetooth { enum class PeripheralRequestStatus; }
 // Forward declaration of `PhyStatus` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct PhyStatus; }
+// Forward declaration of `RangingAvailability` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingAvailability; }
+// Forward declaration of `RangingCapabilities` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingCapabilities; }
+// Forward declaration of `RangingEnvironment` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingEnvironment; }
+// Forward declaration of `RangingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingOptions; }
+// Forward declaration of `RangingRole` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingRole; }
+// Forward declaration of `RangingSight` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingSight; }
+// Forward declaration of `RangingTechnology` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingTechnology; }
+// Forward declaration of `RangingUpdateRate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingUpdateRate; }
 // Forward declaration of `ScanCallbackType` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ScanCallbackType; }
 // Forward declaration of `ScanMatchMode` to properly resolve imports.
@@ -92,18 +122,23 @@ namespace margelo::nitro::munimbluetooth { enum class ScanMode; }
 namespace margelo::nitro::munimbluetooth { struct ScanOptions; }
 // Forward declaration of `ScanPhy` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ScanPhy; }
+// Forward declaration of `ScanType` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ScanType; }
 // Forward declaration of `ServiceDataEntry` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ServiceDataEntry; }
 // Forward declaration of `SubrateMode` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class SubrateMode; }
 // Forward declaration of `SystemConnectedDevice` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct SystemConnectedDevice; }
+// Forward declaration of `SystemConnectionEventOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct SystemConnectionEventOptions; }
 // Forward declaration of `WriteLengthType` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class WriteLengthType; }
 // Forward declaration of `WriteType` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class WriteType; }
 
 // Include C++ defined types
+#include "AclTransport.hpp"
 #include "AdvertisingDataTypes.hpp"
 #include "AdvertisingOptions.hpp"
 #include "AssociatedDevice.hpp"
@@ -118,11 +153,14 @@ namespace margelo::nitro::munimbluetooth { enum class WriteType; }
 #include "CharacteristicNotification.hpp"
 #include "CharacteristicValue.hpp"
 #include "ConnectOptions.hpp"
+#include "ConnectionLatency.hpp"
 #include "ConnectionPriority.hpp"
 #include "DescriptorValue.hpp"
 #include "DevicePickerFilter.hpp"
 #include "DevicePickerOptions.hpp"
+#include "DevicePickerTimeout.hpp"
 #include "ExtendedAdvertisingOptions.hpp"
+#include "ExtendedAdvertisingUpdate.hpp"
 #include "GATTCharacteristic.hpp"
 #include "GATTCharacteristicPermission.hpp"
 #include "GATTDescriptor.hpp"
@@ -130,6 +168,8 @@ namespace margelo::nitro::munimbluetooth { enum class WriteType; }
 #include "GATTService.hpp"
 #include "HybridMunimBluetoothSpec.hpp"
 #include "L2CAPChannel.hpp"
+#include "LinkStatus.hpp"
+#include "LinkTransport.hpp"
 #include "LocalNetworkPermissionState.hpp"
 #include "ManufacturerDataEntry.hpp"
 #include "MultipeerDiscoveryInfoEntry.hpp"
@@ -137,18 +177,29 @@ namespace margelo::nitro::munimbluetooth { enum class WriteType; }
 #include "MultipeerPeer.hpp"
 #include "MultipeerPeerState.hpp"
 #include "MultipeerSessionOptions.hpp"
+#include "PeriodicAdvertisingOptions.hpp"
 #include "PeripheralRequestMode.hpp"
 #include "PeripheralRequestOptions.hpp"
 #include "PeripheralRequestStatus.hpp"
 #include "PhyStatus.hpp"
+#include "RangingAvailability.hpp"
+#include "RangingCapabilities.hpp"
+#include "RangingEnvironment.hpp"
+#include "RangingOptions.hpp"
+#include "RangingRole.hpp"
+#include "RangingSight.hpp"
+#include "RangingTechnology.hpp"
+#include "RangingUpdateRate.hpp"
 #include "ScanCallbackType.hpp"
 #include "ScanMatchMode.hpp"
 #include "ScanMode.hpp"
 #include "ScanOptions.hpp"
 #include "ScanPhy.hpp"
+#include "ScanType.hpp"
 #include "ServiceDataEntry.hpp"
 #include "SubrateMode.hpp"
 #include "SystemConnectedDevice.hpp"
+#include "SystemConnectionEventOptions.hpp"
 #include "WriteLengthType.hpp"
 #include "WriteType.hpp"
 #include <NitroModules/ArrayBuffer.hpp>

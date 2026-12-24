@@ -59,6 +59,14 @@ namespace margelo::nitro::munimbluetooth {
       jboolean supportsMultipeerConnectivity = this->getFieldValue(fieldSupportsMultipeerConnectivity);
       static const auto fieldSupportsChannelSounding = clazz->getField<jboolean>("supportsChannelSounding");
       jboolean supportsChannelSounding = this->getFieldValue(fieldSupportsChannelSounding);
+      static const auto fieldSupportsRssiRanging = clazz->getField<jboolean>("supportsRssiRanging");
+      jboolean supportsRssiRanging = this->getFieldValue(fieldSupportsRssiRanging);
+      static const auto fieldSupportsExtendedScan = clazz->getField<jboolean>("supportsExtendedScan");
+      jboolean supportsExtendedScan = this->getFieldValue(fieldSupportsExtendedScan);
+      static const auto fieldSupportsPeriodicAdvertising = clazz->getField<jboolean>("supportsPeriodicAdvertising");
+      jboolean supportsPeriodicAdvertising = this->getFieldValue(fieldSupportsPeriodicAdvertising);
+      static const auto fieldSupportsDevicePresence = clazz->getField<jboolean>("supportsDevicePresence");
+      jboolean supportsDevicePresence = this->getFieldValue(fieldSupportsDevicePresence);
       static const auto fieldSupportsLeHighDataThroughputPhy = clazz->getField<jboolean>("supportsLeHighDataThroughputPhy");
       jboolean supportsLeHighDataThroughputPhy = this->getFieldValue(fieldSupportsLeHighDataThroughputPhy);
       static const auto fieldSupportsConnectionSubrating = clazz->getField<jboolean>("supportsConnectionSubrating");
@@ -80,6 +88,10 @@ namespace margelo::nitro::munimbluetooth {
         static_cast<bool>(supportsBackgroundBle),
         static_cast<bool>(supportsMultipeerConnectivity),
         static_cast<bool>(supportsChannelSounding),
+        static_cast<bool>(supportsRssiRanging),
+        static_cast<bool>(supportsExtendedScan),
+        static_cast<bool>(supportsPeriodicAdvertising),
+        static_cast<bool>(supportsDevicePresence),
         static_cast<bool>(supportsLeHighDataThroughputPhy),
         static_cast<bool>(supportsConnectionSubrating),
         static_cast<bool>(supportsDevicePicker)
@@ -92,7 +104,7 @@ namespace margelo::nitro::munimbluetooth {
      */
     [[maybe_unused]]
     static jni::local_ref<JBluetoothCapabilities::javaobject> fromCpp(const BluetoothCapabilities& value) {
-      using JSignature = JBluetoothCapabilities(jni::alias_ref<jni::JString>, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean);
+      using JSignature = JBluetoothCapabilities(jni::alias_ref<jni::JString>, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -111,6 +123,10 @@ namespace margelo::nitro::munimbluetooth {
         value.supportsBackgroundBle,
         value.supportsMultipeerConnectivity,
         value.supportsChannelSounding,
+        value.supportsRssiRanging,
+        value.supportsExtendedScan,
+        value.supportsPeriodicAdvertising,
+        value.supportsDevicePresence,
         value.supportsLeHighDataThroughputPhy,
         value.supportsConnectionSubrating,
         value.supportsDevicePicker

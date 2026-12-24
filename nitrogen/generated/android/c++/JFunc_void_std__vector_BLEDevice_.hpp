@@ -23,6 +23,8 @@
 #include "JServiceDataEntry.hpp"
 #include "ManufacturerDataEntry.hpp"
 #include "JManufacturerDataEntry.hpp"
+#include "BluetoothPhy.hpp"
+#include "JBluetoothPhy.hpp"
 
 namespace margelo::nitro::munimbluetooth {
 

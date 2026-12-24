@@ -53,7 +53,19 @@ data class BLEDevice(
   val txPowerLevel: Double?,
   @DoNotStrip
   @Keep
-  val isConnectable: Boolean?
+  val isConnectable: Boolean?,
+  @DoNotStrip
+  @Keep
+  val primaryPhy: BluetoothPhy?,
+  @DoNotStrip
+  @Keep
+  val secondaryPhy: BluetoothPhy?,
+  @DoNotStrip
+  @Keep
+  val advertisingSid: Double?,
+  @DoNotStrip
+  @Keep
+  val periodicAdvertisingIntervalMs: Double?
 ) {
   /* primary constructor */
 
@@ -72,6 +84,10 @@ data class BLEDevice(
       && Objects.deepEquals(this.manufacturerDataEntries, other.manufacturerDataEntries)
       && Objects.deepEquals(this.txPowerLevel, other.txPowerLevel)
       && Objects.deepEquals(this.isConnectable, other.isConnectable)
+      && Objects.deepEquals(this.primaryPhy, other.primaryPhy)
+      && Objects.deepEquals(this.secondaryPhy, other.secondaryPhy)
+      && Objects.deepEquals(this.advertisingSid, other.advertisingSid)
+      && Objects.deepEquals(this.periodicAdvertisingIntervalMs, other.periodicAdvertisingIntervalMs)
   }
 
   override fun hashCode(): Int {
@@ -87,7 +103,11 @@ data class BLEDevice(
       manufacturerCompanyId,
       manufacturerDataEntries,
       txPowerLevel,
-      isConnectable
+      isConnectable,
+      primaryPhy,
+      secondaryPhy,
+      advertisingSid,
+      periodicAdvertisingIntervalMs
     ).contentDeepHashCode()
   }
 
@@ -99,8 +119,8 @@ data class BLEDevice(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(id: String, name: String?, localName: String?, rssi: Double?, advertisingData: AdvertisingDataTypes?, serviceUUIDs: Array<String>?, serviceData: Array<ServiceDataEntry>?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: Array<ManufacturerDataEntry>?, txPowerLevel: Double?, isConnectable: Boolean?): BLEDevice {
-      return BLEDevice(id, name, localName, rssi, advertisingData, serviceUUIDs, serviceData, manufacturerData, manufacturerCompanyId, manufacturerDataEntries, txPowerLevel, isConnectable)
+    private fun fromCpp(id: String, name: String?, localName: String?, rssi: Double?, advertisingData: AdvertisingDataTypes?, serviceUUIDs: Array<String>?, serviceData: Array<ServiceDataEntry>?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: Array<ManufacturerDataEntry>?, txPowerLevel: Double?, isConnectable: Boolean?, primaryPhy: BluetoothPhy?, secondaryPhy: BluetoothPhy?, advertisingSid: Double?, periodicAdvertisingIntervalMs: Double?): BLEDevice {
+      return BLEDevice(id, name, localName, rssi, advertisingData, serviceUUIDs, serviceData, manufacturerData, manufacturerCompanyId, manufacturerDataEntries, txPowerLevel, isConnectable, primaryPhy, secondaryPhy, advertisingSid, periodicAdvertisingIntervalMs)
     }
   }
 }

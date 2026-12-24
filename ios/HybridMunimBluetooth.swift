@@ -118,6 +118,14 @@ private final class CentralManagerDelegateProxy: NSObject, CBCentralManagerDeleg
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
         owner?.handleCentralManagerDidFailToConnect(central, peripheral: peripheral, error: error)
     }
+
+    func centralManager(_ central: CBCentralManager, connectionEventDidOccur event: CBConnectionEvent, for peripheral: CBPeripheral) {
+        owner?.handleSystemConnectionEvent(peripheral, connected: event == .peerConnected)
+    }
+
+    func centralManager(_ central: CBCentralManager, didUpdateANCSAuthorizationFor peripheral: CBPeripheral) {
+        owner?.handleANCSAuthorizationUpdate(peripheral)
+    }
 }
 
 private final class PeripheralDelegateProxy: NSObject, CBPeripheralDelegate {
@@ -173,6 +181,10 @@ private final class PeripheralDelegateProxy: NSObject, CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService]) {
         owner?.handlePeripheralDidModifyServices(peripheral, invalidatedServices: invalidatedServices)
+    }
+
+    func peripheralDidUpdateName(_ peripheral: CBPeripheral) {
+        owner?.handlePeripheralDidUpdateName(peripheral)
     }
 
     func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
@@ -565,7 +577,12 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
             manufacturerCompanyId: manufacturerCompanyId,
             manufacturerDataEntries: manufacturerEntries,
             txPowerLevel: txPower,
-            isConnectable: isConnectable
+            isConnectable: isConnectable,
+            // CoreBluetooth does not say how an advertisement was sent.
+            primaryPhy: nil,
+            secondaryPhy: nil,
+            advertisingSid: nil,
+            periodicAdvertisingIntervalMs: nil
         )
     }
 
@@ -1087,6 +1104,10 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
                 supportsBackgroundBle: true,
                 supportsMultipeerConnectivity: true,
                 supportsChannelSounding: Self.isChannelSoundingSupported(),
+                supportsRssiRanging: false,
+                supportsExtendedScan: CBCentralManager.supports(.extendedScanAndConnect),
+                supportsPeriodicAdvertising: false,
+                supportsDevicePresence: false,
                 supportsLeHighDataThroughputPhy: false,
                 supportsConnectionSubrating: false,
                 supportsDevicePicker: MunimAccessoryPicker.isSupported
@@ -1104,7 +1125,11 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
                 throw notPoweredOnError(centralManager.state, code: 1)
             }
 
-            let manufacturerFilter = try parseManufacturerScanFilter(options)
+            let manufacturerFilter = try Self.parseManufacturerFilter(
+                companyId: options?.manufacturerId,
+                data: options?.manufacturerData,
+                mask: options?.manufacturerDataMask
+            )
             let serviceUUIDs = try options?.serviceUUIDs?.map { try makeCBUUID($0) }
             scanOptions = options
             scanDeviceNameFilter = options?.deviceName.flatMap { $0.isEmpty ? nil : $0 }
@@ -1125,13 +1150,17 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
 
     /// CoreBluetooth can only filter scans by service UUID, so the
     /// manufacturer filter is parsed once here and applied per result.
-    private func parseManufacturerScanFilter(_ options: ScanOptions?) throws -> (companyId: UInt16, data: Data?, mask: Data?)? {
-        guard let options else { return nil }
+    /// Shared by scan filters and the accessory picker's filters.
+    static func parseManufacturerFilter(
+        companyId: Double?,
+        data dataHex: String?,
+        mask maskHex: String?
+    ) throws -> (companyId: UInt16, data: Data?, mask: Data?)? {
         let invalid = { (message: String) in
             NSError(domain: "MunimBluetooth", code: 400, userInfo: [NSLocalizedDescriptionKey: message])
         }
-        guard let companyId = options.manufacturerId else {
-            if options.manufacturerData != nil || options.manufacturerDataMask != nil {
+        guard let companyId else {
+            if dataHex != nil || maskHex != nil {
                 throw invalid("manufacturerData/manufacturerDataMask require manufacturerId")
             }
             return nil
@@ -1140,13 +1169,13 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
             throw invalid("manufacturerId must be an integer between 0 and 65535")
         }
         var data: Data?
-        if let hex = options.manufacturerData, !hex.isEmpty {
-            guard let parsed = hexStringToData(hex) else { throw invalid("manufacturerData must be a hex string") }
+        if let hex = dataHex, !hex.isEmpty {
+            guard let parsed = MunimHex.decode(hex) else { throw invalid("manufacturerData must be a hex string") }
             data = parsed
         }
         var mask: Data?
-        if let hex = options.manufacturerDataMask, !hex.isEmpty {
-            guard let parsed = hexStringToData(hex) else { throw invalid("manufacturerDataMask must be a hex string") }
+        if let hex = maskHex, !hex.isEmpty {
+            guard let parsed = MunimHex.decode(hex) else { throw invalid("manufacturerDataMask must be a hex string") }
             guard let data, parsed.count == data.count else {
                 throw invalid("manufacturerDataMask must be the same length as manufacturerData")
             }
@@ -1234,6 +1263,9 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
             }
             if options?.notifyOnNotification == true {
                 connectOptions[CBConnectPeripheralOptionNotifyOnNotificationKey] = true
+            }
+            if let delayMs = options?.startDelayMs, delayMs > 0 {
+                connectOptions[CBConnectPeripheralOptionStartDelayKey] = NSNumber(value: Int((delayMs / 1_000).rounded(.up)))
             }
 #if os(iOS)
             if options?.requiresANCS == true {
@@ -1690,6 +1722,143 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
         accessoryPicker.remove(associationId: associationId)
     }
 
+    func renameAssociatedDevice(associationId: String) throws -> Promise<Void> {
+        accessoryPicker.rename(associationId: associationId)
+    }
+
+    func startObservingDevicePresence(associationId: String) throws -> Promise<Void> {
+        unsupportedPromise("iOS has no device presence service; use connect() with autoConnect to be woken when a device comes into range")
+    }
+
+    func stopObservingDevicePresence(associationId: String) throws -> Promise<Void> {
+        unsupportedPromise("iOS has no device presence service")
+    }
+
+    // MARK: - Connection events, ANCS and peripheral-role details
+
+    func startSystemConnectionEvents(options: SystemConnectionEventOptions) throws -> Promise<Void> {
+        let services = try (options.serviceUUIDs ?? []).map { try makeCBUUID($0) }
+        let identifiers = try (options.deviceIds ?? []).map { id -> UUID in
+            guard let uuid = UUID(uuidString: id) else {
+                throw NSError(domain: "MunimBluetooth", code: 400, userInfo: [NSLocalizedDescriptionKey: "Invalid device id: \(id)"])
+            }
+            return uuid
+        }
+        settleCentralManager()
+        return try onBluetoothThread {
+            let promise = Promise<Void>()
+            guard !services.isEmpty || !identifiers.isEmpty else {
+                promise.reject(withError: NSError(domain: "MunimBluetooth", code: 400, userInfo: [NSLocalizedDescriptionKey: "iOS needs serviceUUIDs or deviceIds to report system connections"]))
+                return promise
+            }
+            let centralManager = ensureCentralManager()
+            guard centralManager.state == .poweredOn else {
+                promise.reject(withError: notPoweredOnError(centralManager.state, code: 1))
+                return promise
+            }
+            var matching: [CBConnectionEventMatchingOption: Any] = [:]
+            if !services.isEmpty {
+                matching[.serviceUUIDs] = services
+            }
+            if !identifiers.isEmpty {
+                matching[.peripheralUUIDs] = identifiers
+            }
+            centralManager.registerForConnectionEvents(options: matching)
+            promise.resolve(withResult: ())
+            return promise
+        }
+    }
+
+    func stopSystemConnectionEvents() throws {
+        try onBluetoothThread {
+            // nil clears the registration; without a manager there is none.
+            centralManager?.registerForConnectionEvents(options: nil)
+        }
+    }
+
+    func handleSystemConnectionEvent(_ peripheral: CBPeripheral, connected: Bool) {
+        let id = peripheral.identifier.uuidString
+        // Keeps the peripheral alive so connect(id) works from the event.
+        discoveredPeripherals[id] = peripheral
+        var body: [String: Any] = ["deviceId": id, "connected": connected]
+        if let name = peripheral.name {
+            body["name"] = name
+        }
+        emit("systemConnectionChanged", body: body)
+    }
+
+    func handlePeripheralDidUpdateName(_ peripheral: CBPeripheral) {
+        guard let name = peripheral.name else { return }
+        emit("deviceNameChanged", body: ["deviceId": peripheral.identifier.uuidString, "name": name])
+    }
+
+    func getAncsAuthorization(deviceId: String) throws -> Promise<Bool> {
+        try onBluetoothThread {
+            let promise = Promise<Bool>()
+#if os(iOS)
+            if let peripheral = connectedPeripherals[deviceId] {
+                promise.resolve(withResult: peripheral.ancsAuthorized)
+            } else {
+                promise.reject(withError: NSError(domain: "MunimBluetooth", code: 1, userInfo: [NSLocalizedDescriptionKey: "Device not connected"]))
+            }
+#else
+            promise.reject(withError: NSError(domain: "MunimBluetooth", code: 501, userInfo: [NSLocalizedDescriptionKey: "ANCS authorization is only available on iOS"]))
+#endif
+            return promise
+        }
+    }
+
+    func handleANCSAuthorizationUpdate(_ peripheral: CBPeripheral) {
+#if os(iOS)
+        emit("ancsAuthorizationChanged", body: [
+            "deviceId": peripheral.identifier.uuidString,
+            "authorized": peripheral.ancsAuthorized
+        ])
+#endif
+    }
+
+    /// CoreBluetooth only hands out a CBCentral once it subscribed.
+    private func subscribedCentral(_ centralId: String) -> CBCentral? {
+        subscribedCentrals.values.joined().first {
+            $0.identifier.uuidString.caseInsensitiveCompare(centralId) == .orderedSame
+        }
+    }
+
+    private func centralNotSubscribedError(_ centralId: String) -> NSError {
+        NSError(domain: "MunimBluetooth", code: 1, userInfo: [NSLocalizedDescriptionKey: "Central not subscribed: \(centralId)"])
+    }
+
+    func getMaximumUpdateValueLength(centralId: String) throws -> Promise<Double> {
+        try onBluetoothThread {
+            let promise = Promise<Double>()
+            if let central = subscribedCentral(centralId) {
+                promise.resolve(withResult: Double(min(central.maximumUpdateValueLength, 512)))
+            } else {
+                promise.reject(withError: centralNotSubscribedError(centralId))
+            }
+            return promise
+        }
+    }
+
+    func setDesiredConnectionLatency(centralId: String, latency: ConnectionLatency) throws -> Promise<Void> {
+        try onBluetoothThread {
+            let promise = Promise<Void>()
+            guard let peripheralManager, let central = subscribedCentral(centralId) else {
+                promise.reject(withError: centralNotSubscribedError(centralId))
+                return promise
+            }
+            let nativeLatency: CBPeripheralManagerConnectionLatency
+            switch latency {
+            case .low: nativeLatency = .low
+            case .medium: nativeLatency = .medium
+            case .high: nativeLatency = .high
+            }
+            peripheralManager.setDesiredConnectionLatency(nativeLatency, for: central)
+            promise.resolve(withResult: ())
+            return promise
+        }
+    }
+
     func getConnectedDevices() throws -> Promise<[String]> {
         try onBluetoothThread {
             let promise = Promise<[String]>()
@@ -1847,6 +2016,50 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
         unsupportedPromise("Connection subrating is not exposed by CoreBluetooth; iOS manages connection parameters itself")
     }
 
+    // MARK: - Link details (Android only)
+
+    func getLinkStatus(deviceId: String, transport: LinkTransport) throws -> Promise<LinkStatus> {
+        unsupportedPromise("Link encryption and bond details are not exposed by CoreBluetooth")
+    }
+
+    func cancelBond(deviceId: String) throws -> Promise<Void> {
+        unsupportedPromise("Pairing is handled by iOS and is not exposed through CoreBluetooth")
+    }
+
+    func disconnectAcl(deviceId: String, transport: AclTransport) throws -> Promise<Void> {
+        unsupportedPromise("iOS apps can only drop their own connection; use disconnect()")
+    }
+
+    func getAppearance(deviceId: String) throws -> Promise<Double> {
+        unsupportedPromise("The GAP appearance is not exposed by CoreBluetooth")
+    }
+
+    // MARK: - Ranging
+
+    func getRangingCapabilities() throws -> Promise<RangingCapabilities> {
+        let promise = Promise<RangingCapabilities>()
+        promise.resolve(withResult: RangingCapabilities(
+            channelSounding: Self.isChannelSoundingSupported() ? .available : .unsupported,
+            rssi: .unsupported,
+            channelSoundingSecurityLevels: []
+        ))
+        return promise
+    }
+
+    func startRangingSession(deviceId: String, options: RangingOptions) throws -> Promise<Void> {
+        if options.technology == .rssi {
+            return unsupportedPromise("iOS has no RSSI ranging sessions; use readRSSI()")
+        }
+        if options.role == .responder {
+            return unsupportedPromise("iOS only supports the initiator role")
+        }
+        return try startChannelSoundingSession(deviceId: deviceId)
+    }
+
+    func stopRangingSession(deviceId: String) throws -> Promise<Void> {
+        try stopChannelSoundingSession(deviceId: deviceId)
+    }
+
     // MARK: - Channel Sounding (iOS 27)
 
     /// CBCentralManager.supports(.channelSounding): N1-chip hardware in a
@@ -1886,6 +2099,7 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
                 }
                 peripheral.delegate = peripheralDelegateProxy
                 peripheral.startChannelSoundingSession(CBChannelSoundingSessionConfiguration(role: .initiator))
+                emit("rangingStarted", body: ["deviceId": deviceId, "technology": "channelSounding"])
                 promise.resolve(withResult: ())
                 return promise
             }
@@ -1923,6 +2137,8 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
             body["distance"] = distance
         }
         emit("channelSoundingResults", body: body)
+        body["technology"] = "channelSounding"
+        emit("rangingResults", body: body)
     }
 
     func handleChannelSoundingCompleted(_ peripheral: CBPeripheral, error: Error?) {
@@ -1932,6 +2148,9 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
             body["errorCode"] = (error as NSError).code
         }
         emit("channelSoundingCompleted", body: body)
+        body["technology"] = "channelSounding"
+        body["reason"] = error == nil ? "stopped" : "unknown"
+        emit("rangingStopped", body: body)
     }
 
     func startExtendedAdvertising(options: ExtendedAdvertisingOptions) throws -> Promise<String> {
@@ -1939,6 +2158,22 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
     }
 
     func stopExtendedAdvertising(advertisingId: String) throws {}
+
+    func updateExtendedAdvertising(advertisingId: String, update: ExtendedAdvertisingUpdate) throws -> Promise<Void> {
+        unsupportedPromise("BLE extended advertising is not exposed by CoreBluetooth on iOS")
+    }
+
+    func setExtendedAdvertisingEnabled(advertisingId: String, enabled: Bool, durationMs: Double, maxEvents: Double) throws -> Promise<Void> {
+        unsupportedPromise("BLE extended advertising is not exposed by CoreBluetooth on iOS")
+    }
+
+    func setExtendedAdvertisingParameters(advertisingId: String, options: ExtendedAdvertisingOptions) throws -> Promise<Void> {
+        unsupportedPromise("BLE extended advertising is not exposed by CoreBluetooth on iOS")
+    }
+
+    func setPeriodicAdvertisingEnabled(advertisingId: String, enabled: Bool) throws -> Promise<Void> {
+        unsupportedPromise("Periodic advertising is not exposed by CoreBluetooth on iOS")
+    }
 
     func publishL2CAPChannel(encryptionRequired: Bool?) throws -> Promise<L2CAPChannel> {
         settlePeripheralManager()

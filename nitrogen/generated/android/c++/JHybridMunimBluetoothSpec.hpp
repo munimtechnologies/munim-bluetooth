@@ -93,6 +93,10 @@ namespace margelo::nitro::munimbluetooth {
     std::shared_ptr<Promise<BondState>> removeBond(const std::string& deviceId) override;
     std::shared_ptr<Promise<std::string>> startExtendedAdvertising(const ExtendedAdvertisingOptions& options) override;
     void stopExtendedAdvertising(const std::string& advertisingId) override;
+    std::shared_ptr<Promise<void>> updateExtendedAdvertising(const std::string& advertisingId, const ExtendedAdvertisingUpdate& update) override;
+    std::shared_ptr<Promise<void>> setExtendedAdvertisingEnabled(const std::string& advertisingId, bool enabled, double durationMs, double maxEvents) override;
+    std::shared_ptr<Promise<void>> setExtendedAdvertisingParameters(const std::string& advertisingId, const ExtendedAdvertisingOptions& options) override;
+    std::shared_ptr<Promise<void>> setPeriodicAdvertisingEnabled(const std::string& advertisingId, bool enabled) override;
     std::shared_ptr<Promise<L2CAPChannel>> publishL2CAPChannel(std::optional<bool> encryptionRequired) override;
     void unpublishL2CAPChannel(double psm) override;
     std::shared_ptr<Promise<L2CAPChannel>> openL2CAPChannel(const std::string& deviceId, double psm, std::optional<bool> encryptionRequired) override;
@@ -118,6 +122,18 @@ namespace margelo::nitro::munimbluetooth {
     std::shared_ptr<Promise<void>> requestSubrateMode(const std::string& deviceId, SubrateMode mode) override;
     std::shared_ptr<Promise<void>> startChannelSoundingSession(const std::string& deviceId) override;
     std::shared_ptr<Promise<void>> stopChannelSoundingSession(const std::string& deviceId) override;
+    std::shared_ptr<Promise<RangingCapabilities>> getRangingCapabilities() override;
+    std::shared_ptr<Promise<void>> startRangingSession(const std::string& deviceId, const RangingOptions& options) override;
+    std::shared_ptr<Promise<void>> stopRangingSession(const std::string& deviceId) override;
+    std::shared_ptr<Promise<LinkStatus>> getLinkStatus(const std::string& deviceId, LinkTransport transport) override;
+    std::shared_ptr<Promise<void>> cancelBond(const std::string& deviceId) override;
+    std::shared_ptr<Promise<void>> disconnectAcl(const std::string& deviceId, AclTransport transport) override;
+    std::shared_ptr<Promise<double>> getAppearance(const std::string& deviceId) override;
+    std::shared_ptr<Promise<void>> startSystemConnectionEvents(const SystemConnectionEventOptions& options) override;
+    void stopSystemConnectionEvents() override;
+    std::shared_ptr<Promise<bool>> getAncsAuthorization(const std::string& deviceId) override;
+    std::shared_ptr<Promise<double>> getMaximumUpdateValueLength(const std::string& centralId) override;
+    std::shared_ptr<Promise<void>> setDesiredConnectionLatency(const std::string& centralId, ConnectionLatency latency) override;
     std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readCharacteristicBytes(const std::string& deviceId, const std::string& serviceUUID, const std::string& characteristicUUID) override;
     std::shared_ptr<Promise<void>> writeCharacteristicBytes(const std::string& deviceId, const std::string& serviceUUID, const std::string& characteristicUUID, const std::shared_ptr<ArrayBuffer>& value, WriteType writeType) override;
     std::shared_ptr<Promise<void>> updateCharacteristicValueBytes(const std::string& serviceUUID, const std::string& characteristicUUID, const std::shared_ptr<ArrayBuffer>& value, bool notify) override;
@@ -130,6 +146,9 @@ namespace margelo::nitro::munimbluetooth {
     std::shared_ptr<Promise<AssociatedDevice>> showDevicePicker(const DevicePickerOptions& options) override;
     std::shared_ptr<Promise<std::vector<AssociatedDevice>>> getAssociatedDevices() override;
     std::shared_ptr<Promise<void>> removeAssociatedDevice(const std::string& associationId) override;
+    std::shared_ptr<Promise<void>> renameAssociatedDevice(const std::string& associationId) override;
+    std::shared_ptr<Promise<void>> startObservingDevicePresence(const std::string& associationId) override;
+    std::shared_ptr<Promise<void>> stopObservingDevicePresence(const std::string& associationId) override;
     void addListener(const std::string& eventName) override;
     void removeListeners(double count) override;
 

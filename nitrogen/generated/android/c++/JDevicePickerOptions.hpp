@@ -11,7 +11,9 @@
 #include "DevicePickerOptions.hpp"
 
 #include "DevicePickerFilter.hpp"
+#include "DevicePickerTimeout.hpp"
 #include "JDevicePickerFilter.hpp"
+#include "JDevicePickerTimeout.hpp"
 #include <optional>
 #include <string>
 #include <vector>
@@ -41,6 +43,14 @@ namespace margelo::nitro::munimbluetooth {
       jni::local_ref<jni::JString> displayName = this->getFieldValue(fieldDisplayName);
       static const auto fieldSingleDevice = clazz->getField<jni::JBoolean>("singleDevice");
       jni::local_ref<jni::JBoolean> singleDevice = this->getFieldValue(fieldSingleDevice);
+      static const auto fieldDiscoveryTimeout = clazz->getField<JDevicePickerTimeout>("discoveryTimeout");
+      jni::local_ref<JDevicePickerTimeout> discoveryTimeout = this->getFieldValue(fieldDiscoveryTimeout);
+      static const auto fieldNearbyOnly = clazz->getField<jni::JBoolean>("nearbyOnly");
+      jni::local_ref<jni::JBoolean> nearbyOnly = this->getFieldValue(fieldNearbyOnly);
+      static const auto fieldAllowRename = clazz->getField<jni::JBoolean>("allowRename");
+      jni::local_ref<jni::JBoolean> allowRename = this->getFieldValue(fieldAllowRename);
+      static const auto fieldFinishSetupInApp = clazz->getField<jni::JBoolean>("finishSetupInApp");
+      jni::local_ref<jni::JBoolean> finishSetupInApp = this->getFieldValue(fieldFinishSetupInApp);
       return DevicePickerOptions(
         [&](auto&& __input) {
           size_t __size = __input->size();
@@ -53,7 +63,11 @@ namespace margelo::nitro::munimbluetooth {
           return __vector;
         }(filters),
         displayName != nullptr ? std::make_optional(displayName->toStdString()) : std::nullopt,
-        singleDevice != nullptr ? std::make_optional(static_cast<bool>(singleDevice->value())) : std::nullopt
+        singleDevice != nullptr ? std::make_optional(static_cast<bool>(singleDevice->value())) : std::nullopt,
+        discoveryTimeout != nullptr ? std::make_optional(discoveryTimeout->toCpp()) : std::nullopt,
+        nearbyOnly != nullptr ? std::make_optional(static_cast<bool>(nearbyOnly->value())) : std::nullopt,
+        allowRename != nullptr ? std::make_optional(static_cast<bool>(allowRename->value())) : std::nullopt,
+        finishSetupInApp != nullptr ? std::make_optional(static_cast<bool>(finishSetupInApp->value())) : std::nullopt
       );
     }
 
@@ -63,7 +77,7 @@ namespace margelo::nitro::munimbluetooth {
      */
     [[maybe_unused]]
     static jni::local_ref<JDevicePickerOptions::javaobject> fromCpp(const DevicePickerOptions& value) {
-      using JSignature = JDevicePickerOptions(jni::alias_ref<jni::JArrayClass<JDevicePickerFilter>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JBoolean>);
+      using JSignature = JDevicePickerOptions(jni::alias_ref<jni::JArrayClass<JDevicePickerFilter>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JDevicePickerTimeout>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -79,7 +93,11 @@ namespace margelo::nitro::munimbluetooth {
           return __array;
         }(value.filters),
         value.displayName.has_value() ? jni::make_jstring(value.displayName.value()) : nullptr,
-        value.singleDevice.has_value() ? jni::JBoolean::valueOf(value.singleDevice.value()) : nullptr
+        value.singleDevice.has_value() ? jni::JBoolean::valueOf(value.singleDevice.value()) : nullptr,
+        value.discoveryTimeout.has_value() ? JDevicePickerTimeout::fromCpp(value.discoveryTimeout.value()) : nullptr,
+        value.nearbyOnly.has_value() ? jni::JBoolean::valueOf(value.nearbyOnly.value()) : nullptr,
+        value.allowRename.has_value() ? jni::JBoolean::valueOf(value.allowRename.value()) : nullptr,
+        value.finishSetupInApp.has_value() ? jni::JBoolean::valueOf(value.finishSetupInApp.value()) : nullptr
       );
     }
   };
