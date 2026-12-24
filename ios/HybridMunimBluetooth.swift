@@ -2362,7 +2362,8 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
                         callbackType: nil,
                         matchMode: nil,
                         legacy: nil,
-                        phy: nil
+                        phy: nil,
+                        scanType: nil
                     )
                 )
                 emit("backgroundSessionStarted", body: [
@@ -4289,7 +4290,8 @@ class HybridMunimBluetooth: HybridMunimBluetoothSpec {
                 callbackType: nil,
                 matchMode: nil,
                 legacy: nil,
-                phy: nil
+                phy: nil,
+                scanType: nil
             )
             isScanning = true
             isBackgroundSessionActive = true
