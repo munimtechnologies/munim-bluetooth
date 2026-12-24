@@ -1,3 +1,26 @@
+## [0.12.0](https://github.com/munimtechnologies/munim-bluetooth/compare/v0.11.1...v0.12.0) (2026-12-24)
+
+### ✨ Features
+
+* BluetoothDeviceClass names for Classic device classes ([731efb0](https://github.com/munimtechnologies/munim-bluetooth/commit/731efb0ff458484c7350672ba0307592a7a7b389))
+* **plugin:** ranging permission, device presence service and company identifiers ([9c92a39](https://github.com/munimtechnologies/munim-bluetooth/commit/9c92a395205a40aba16169860b512f816c246299))
+* ranging on Android, periodic advertising, device presence and link details ([e7289b1](https://github.com/munimtechnologies/munim-bluetooth/commit/e7289b1e8edb503c80d38620b6e95d8ebebbe0ac))
+
+### 🐛 Bug Fixes
+
+* **android:** compile the background service against compileSdk 37.2 ([2a99090](https://github.com/munimtechnologies/munim-bluetooth/commit/2a99090ed83e2919cd8550b40ecc4274903ca386))
+
+### 📚 Documentation
+
+* Munim Technologies star-repo image instead of Expo's ([711be25](https://github.com/munimtechnologies/munim-bluetooth/commit/711be25026fadbba7cae3d31998659a5e91acf36))
+* ranging, device presence, advertising sets and link details ([4c0733e](https://github.com/munimtechnologies/munim-bluetooth/commit/4c0733e6f8af389adc0858fb8f30a91db05e4d22))
+
+### 🛠️ Other changes
+
+* **deps:** React Native 0.89.1 and patched dev dependencies ([672fb12](https://github.com/munimtechnologies/munim-bluetooth/commit/672fb127f47b6c4806da9786637159a2d4f33e6d))
+* **example:** refresh Podfile.lock for React Native 0.89.1 ([eb71f02](https://github.com/munimtechnologies/munim-bluetooth/commit/eb71f02d87bb132d1b55ac997c4a52b17261e46a))
+* **example:** self-test for the APIs that need no second device ([8102131](https://github.com/munimtechnologies/munim-bluetooth/commit/810213176d2d5c1242e0e2d14aff96746d665c60))
+
 ## [0.11.1](https://github.com/munimtechnologies/munim-bluetooth/compare/v0.11.0...v0.11.1) (2026-11-17)
 
 ### 🛠️ Other changes
