@@ -58,6 +58,9 @@
 - [📚 Documentation](#-documentation)
 - [🚀 Features](#-features)
 - [Platform Support Matrix](#platform-support-matrix)
+- [High-throughput data](#high-throughput-data)
+- [System device picker](#system-device-picker)
+- [Ranging](#ranging)
 - [📦 Installation](#-installation)
 - [Device-to-Device Messaging](#device-to-device-messaging)
 - [Background and Terminated Behavior](#background-and-terminated-behavior)
@@ -104,6 +107,7 @@
 - 🔌 **Android Classic Bluetooth**: Android RFCOMM client/server messaging for SPP-style devices
 - 🎯 **TypeScript Support**: Full TypeScript definitions included
 - ⚡ **High Performance**: Built with React Native's Nitro modules architecture; binary (`ArrayBuffer`) read/write/notification paths, natively batched scan results and notifications, and flow-controlled writes and notifications
+- 📏 **Distance Ranging**: Bluetooth Channel Sounding on iOS 27+ and Android 16+, plus RSSI ranging on Android 16+, behind one API
 - 🪪 **System Device Picker**: `showDevicePicker()` uses Android CompanionDeviceManager and iOS 18+ AccessorySetupKit, so users can pick an accessory without granting location or broad Bluetooth scan access
 - 🚀 **Expo Compatible**: Works seamlessly with Expo managed and bare workflows
 - 🔐 **Permission Handling**: Built-in permission request helpers
@@ -116,7 +120,7 @@
 | Peripheral GATT services | ✅ | ✅ | Read and write requests are handled natively on both platforms. Characteristics can require encrypted access; authenticated-MITM permissions are Android-only because CoreBluetooth has no matching public option. |
 | Peripheral notify/indicate subscriptions | ✅ | ✅ | Subscribe/unsubscribe events are emitted when centrals change CCC state. |
 | Central scan | ✅ | ✅ | Service UUID, name, and manufacturer filters on both platforms (iOS applies name/manufacturer in-process); Android also takes address filters and `ScanSettings`. Android scan failures, including its 5-starts-per-30-seconds throttle, emit `scanFailed`. |
-| Central connect/disconnect | ✅ | ✅ | `connect()` times out after 15 seconds by default (`timeoutMs` configurable); `autoConnect` maps to Android background connect and iOS 17+ auto-reconnect. |
+| Central connect/disconnect | ✅ | ✅ | `connect()` times out after 15 seconds by default (`timeoutMs` configurable); `autoConnect` maps to Android background connect and iOS 17+ auto-reconnect. Android 17 QPR2+ (API 37.2) can wait for an RSSI or path-loss threshold. |
 | Central service discovery | ✅ | ✅ | Emits `servicesDiscovered` in addition to resolving the Promise. Native timeout rejects if callbacks do not arrive. |
 | Central characteristic read | ✅ | ✅ | Resolves with hex-encoded values. Native timeout rejects if callbacks do not arrive. |
 | Central characteristic write | ✅ | ✅ | Supports `write` and `writeWithoutResponse`. With-response writes have native timeout protection; write-without-response is flow controlled, and `getMaximumWriteLength()` reports the payload limit. |
@@ -127,7 +131,11 @@
 | Peripheral notification pacing | ✅ | ✅ | `updateCharacteristicValue(…, notify)` resolves when the stack took the value (iOS `peripheralManagerIsReady`, Android `onNotificationSent`), so awaiting it streams without drops. |
 | System device picker | ✅ | ✅ | `showDevicePicker()`: iOS 18+ AccessorySetupKit (declare `NSAccessorySetupKitSupports`), Android 8+ CompanionDeviceManager. |
 | System-connected devices | ✅ | ✅ | `getSystemConnectedDevices()`: iOS `retrieveConnectedPeripherals(withServices:)` (service UUIDs required); Android `BluetoothManager.getConnectedDevices(GATT)` (no service filter). |
-| Connection alerts / ANCS | ✅ | ➖ | iOS `connect()` options `notifyOnConnection`, `notifyOnDisconnection`, `notifyOnNotification`, `requiresANCS`, `enableTransportBridging`; Android ignores them. |
+| Connection alerts / ANCS | ✅ | ➖ | iOS `connect()` options `notifyOnConnection`, `notifyOnDisconnection`, `notifyOnNotification`, `requiresANCS`, `enableTransportBridging`, plus `getAncsAuthorization()` and `ancsAuthorizationChanged`; Android ignores the options. |
+| Connections made by other apps | ✅ | ✅ | `startSystemConnectionEvents()` and `systemConnectionChanged`: iOS `registerForConnectionEvents` (service UUIDs or device ids required), Android ACL broadcasts. |
+| Device presence (wakes the app) | ❌ | ✅ | Android 12+: `startObservingDevicePresence()` for devices associated through `showDevicePicker()`; opt-in manifest service. |
+| Rename an associated device | ✅ | ❌ | iOS 18+ `renameAssociatedDevice()` shows the AccessorySetupKit sheet. |
+| Peripheral: value length / latency per central | ✅ | ➖ | `getMaximumUpdateValueLength()` on both; `setDesiredConnectionLatency()` is iOS-only. |
 | RSSI read | ✅ | ✅ | Resolves with dBm. |
 | ATT MTU request | ➖ | ✅ | Android negotiates the requested MTU. iOS negotiates the MTU itself; `requestMTU()` resolves with the MTU in effect. |
 | Connection priority | ➖ | ✅ | Android `requestConnectionPriority()`; iOS resolves `false`. |
@@ -135,12 +143,16 @@
 | Enable Bluetooth prompt | ❌ | ✅ | Android `requestEnable()` shows the system dialog; iOS resolves with the current state. |
 | BLE PHY read/preference | ❌ | ✅ | Android 8+ supports `readPhy()` and `setPreferredPhy()` when hardware allows it. |
 | Pairing/bond state | ❌ | ✅ | Android supports bond state, lists bonded devices (`getBondedDevices()`), and starts/removes bonds. iOS handles pairing automatically and does not expose bond management through CoreBluetooth. |
-| Extended advertising | ❌ | ✅ | Android 8+ supports `startExtendedAdvertising()` on hardware with LE extended advertising. iOS does not expose BLE extended advertising. |
+| Extended advertising | ❌ | ✅ | Android 8+ supports `startExtendedAdvertising()` on hardware with LE extended advertising, and changing the data, parameters and state of a running set. iOS does not expose BLE extended advertising. |
+| Periodic advertising | ❌ | ✅ | Android 8+ can send a periodic train (`periodic` option) when `supportsPeriodicAdvertising`. Receiving one is not possible: Android's `PeriodicAdvertisingManager` is not a public API. |
 | BLE L2CAP channel streams | ✅ | ✅ | iOS uses CoreBluetooth LE Credit Based Channels. Android requires Android 10+ for LE CoC sockets. Published and outbound channels require encryption by default. |
 | Classic Bluetooth RFCOMM | ❌ | ✅ | Android supports discovery, SPP-style RFCOMM client connections, server/listener sockets, disconnect, write, and receive events. iOS apps cannot use public Classic Bluetooth RFCOMM APIs. |
 | Connection subrating | ❌ | ✅ | Android 16 QPR2+ (API 36.1): `requestSubrateMode()` plus `subrateChanged` events. iOS picks connection parameters itself. |
+| Connection parameters | ❌ | ✅ | Android 17 QPR2+ (API 37.2): `connectionParametersChanged` reports interval, latency and supervision timeout, in both roles. |
+| Link security details | ❌ | ✅ | `getLinkStatus()` on Android 16 QPR2+ (API 36.1). `cancelBond()` on Android 17+, `disconnectAcl()` and `getAppearance()` on Android 17 QPR2+ (API 37.2). |
 | Bond / encryption events | ❌ | ✅ | `bondStateChanged` for every device (with `bondLossReason` on API 36.1+), `bondKeyMissing` and `encryptionChanged` on Android 16+. |
-| Bluetooth Channel Sounding (distance) | ✅ | ❌ | iOS 27+ on hardware reporting `supportsChannelSounding` (N1-chip iPhone + Bluetooth 6 Channel Sounding accessory), foreground only. Needs an app built with Xcode 27. |
+| Bluetooth Channel Sounding (distance) | ✅ | ✅ | On hardware reporting `supportsChannelSounding`, foreground only. iOS 27+ (N1-chip iPhone, app built with Xcode 27); Android 16+ through `android.ranging`. The other device needs Bluetooth 6 Channel Sounding. |
+| RSSI ranging (distance estimate) | ❌ | ✅ | Android 16+ (API 36): `startRangingSession(id, { technology: 'rssi' })`. |
 | Apple Multipeer Connectivity | ✅ | ❌ | iOS/iPadOS devices can discover peers, approve incoming invitations explicitly, manually invite selected peers, and exchange encrypted messages. Android cannot join Apple's Multipeer sessions; use BLE/GATT for iOS-to-Android. |
 
 Call `getCapabilities()` at runtime when you need optional behavior. Platform support can still vary by OS version, hardware, permissions, and app background state.
@@ -214,20 +226,122 @@ const device = await showDevicePicker({
 })
 await connect(device.id)
 const granted = await getAssociatedDevices()
+await renameAssociatedDevice(device.associationId) // iOS 18+, system sheet
 await removeAssociatedDevice(device.associationId)
 ```
 
 - **Android 8+**: `CompanionDeviceManager.associate()`. Filters may use
   `serviceUUID`, `namePrefix`, and `manufacturerId`/`manufacturerData`/
   `manufacturerDataMask`. `singleDevice: true` asks to confirm the first match.
-- **iOS 18+**: AccessorySetupKit. Every filter needs a `serviceUUID`, and the
-  app must declare `NSAccessorySetupKitSupports` (`Bluetooth`) and list the
-  UUIDs in `NSAccessorySetupBluetoothServices` (the Expo plugin's
-  `accessorySetup` option does both). Declaring AccessorySetupKit changes how
+- **iOS 18+**: AccessorySetupKit. Every filter needs a `serviceUUID` or a
+  `manufacturerId`, and the app must declare `NSAccessorySetupKitSupports`
+  (`Bluetooth`) and list what the filters use in
+  `NSAccessorySetupBluetoothServices`,
+  `NSAccessorySetupBluetoothCompanyIdentifiers` (two-byte hex strings such as
+  `004C`) and `NSAccessorySetupBluetoothNames` (the Expo plugin's
+  `accessorySetup` option does all of it). A filter that uses something
+  undeclared rejects. `nearbyOnly`, `allowRename`, `finishSetupInApp` and, on
+  iOS 26+, `discoveryTimeout` (`'short' | 'medium' | 'long' | 'unbounded'`,
+  the last on iOS 26.1+) adjust the picker. Once the picker or
+  `getAssociatedDevices()` was used, `associatedDevicesChanged` reports
+  accessories being added, removed or changed, also from Settings. Declaring AccessorySetupKit changes how
   iOS authorizes CoreBluetooth for the app (see Apple's AccessorySetupKit
   documentation), so only declare it if the picker is how your app finds its
   accessory. Without the keys `getCapabilities().supportsDevicePicker` is
   false and the call rejects.
+
+### Device presence (Android 12+)
+
+Android can watch for a device the user picked and start your app's process
+when it comes into range or connects:
+
+```ts
+addEventListener('devicePresenceChanged', ({ associationId, event }) => {
+  // 'appeared' | 'disappeared' | 'connected' | 'disconnected' | 'associationRemoved'
+})
+await startObservingDevicePresence(device.associationId)
+```
+
+The system calls a service that your app has to declare. With the Expo plugin
+set `"androidDevicePresence": true`; otherwise add this to
+`AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
+
+<application>
+  <service
+    android:name="com.munimbluetooth.MunimCompanionDeviceService"
+    android:exported="true"
+    android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+    <intent-filter>
+      <action android:name="android.companion.CompanionDeviceService" />
+    </intent-filter>
+  </service>
+</application>
+```
+
+It is not declared by default because an app may already have its own
+`CompanionDeviceService`. `getCapabilities().supportsDevicePresence` tells
+whether it is in place. The system starts the process, not your UI: events that
+arrive before JavaScript runs are kept (the last 64) and delivered to the first
+`devicePresenceChanged` listener. `disconnected`, `connected` and
+`associationRemoved` need Android 16+.
+
+## Ranging
+
+Measure the distance to a connected device:
+
+```ts
+import {
+  addEventListener,
+  getRangingCapabilities,
+  requestBluetoothPermission,
+  startRangingSession,
+  stopRangingSession,
+} from 'munim-bluetooth'
+
+await requestBluetoothPermission(['connect', 'ranging'])
+const { channelSounding, rssi } = await getRangingCapabilities()
+
+const remove = addEventListener('rangingResults', ({ distance, confidence }) => {
+  if (distance != null) console.log(`${distance.toFixed(2)} m`, confidence)
+})
+await startRangingSession(deviceId, {
+  technology: channelSounding === 'available' ? 'channelSounding' : 'rssi',
+})
+// ...
+await stopRangingSession(deviceId) // rangingStopped follows
+```
+
+- **Channel Sounding** (`technology: 'channelSounding'`, the default) needs
+  Bluetooth 6 Channel Sounding hardware on both sides: iOS 27+ on an N1-chip
+  iPhone, or Android 16+ (API 36) with
+  `getCapabilities().supportsChannelSounding`. Connect to the device first; Channel
+  Sounding runs on an encrypted link, so on Android bond with it too.
+- **RSSI** (`technology: 'rssi'`) is Android 16+ only and much less precise.
+  iOS rejects it; use `readRSSI()` there.
+- **Android permission**: `android.permission.RANGING`. Declare it (Expo plugin:
+  add `"ranging"` to `androidBluetoothPermissions`) and request it with
+  `requestBluetoothPermission(['ranging'])`.
+- **Foreground only** on both platforms. Android closes the session with reason
+  `systemPolicy` when the app goes to the background.
+- One session per device. Only the initiator receives results; on Android the
+  other phone can take part with `role: 'responder'`.
+
+Android options (ignored on iOS):
+
+| Option | Values |
+| --- | --- |
+| `updateRate` | `'normal'` (Channel Sounding 200 ms, RSSI 1 s), `'frequent'` (100 ms, 500 ms), `'infrequent'` (5 s, 3 s) |
+| `securityLevel` | `1` (default) or `4`; see `channelSoundingSecurityLevels` in `getRangingCapabilities()` |
+| `environment` | `'unknown'`, `'indoor'`, `'outdoor'` |
+| `sight` | `'unknown'`, `'lineOfSight'`, `'nonLineOfSight'` |
+| `measurementLimit` | End after this many measurements (1...65535) |
+
+`getRangingCapabilities()` returns `'available'`, `'unsupported'`,
+`'disabledByUser'`, `'disabledByRegulation'` or `'disabledByPolicy'` for
+`channelSounding` and `rssi`.
 
 ## 📦 Installation
 
@@ -340,7 +454,7 @@ The example above asserts that scan results are never used to derive physical lo
 }
 ```
 
-Use `["connect"]` for connection-only apps, or add `"advertise"` for peripheral/background advertising. Set `androidBluetoothPermissions` to `false` to manage every Android permission outside the plugin.
+Use `["connect"]` for connection-only apps, add `"advertise"` for peripheral/background advertising, and add `"ranging"` for [ranging](#ranging) on Android 16+. Set `androidBluetoothPermissions` to `false` to manage every Android permission outside the plugin.
 
 To use `showDevicePicker()` on iOS, add the `accessorySetup` option. It declares `NSAccessorySetupKitSupports` (`Bluetooth`) and the AccessorySetupKit service UUIDs (and optional advertised names) in `Info.plist`:
 
@@ -348,14 +462,17 @@ To use `showDevicePicker()` on iOS, add the `accessorySetup` option. It declares
 ["munim-bluetooth", {
   "accessorySetup": {
     "bluetoothServices": ["0000180D-0000-1000-8000-00805F9B34FB"],
-    "bluetoothNames": ["Polar"]
+    "bluetoothNames": ["Polar"],
+    "bluetoothCompanyIdentifiers": [107]
   }
 }]
 ```
 
+At least one of `bluetoothServices` and `bluetoothCompanyIdentifiers` is required.
+
 On Android the plugin (and the library manifest) declares the optional `android.software.companion_device_setup` feature used by the picker.
 
-**Build defaults.** The Android library compiles against `compileSdk` 37 (Android 17) with `minSdk` 24, matching React Native 0.88 (AGP 9.2, Kotlin 2.2; `targetSdk` 37). An app's `rootProject.ext` values (`compileSdkVersion`, `minSdkVersion`, `targetSdkVersion`, `ndkVersion`) override them. Android 16/17 APIs are only called behind runtime version checks, so the library still runs on Android 7.0+ devices.
+**Build defaults.** The Android library compiles against `compileSdk` 37 (Android 17) with `minSdk` 24, matching React Native 0.89 (AGP 9.2, Kotlin 2.2; `targetSdk` 37). An app's `rootProject.ext` values (`compileSdkVersion`, `minSdkVersion`, `targetSdkVersion`, `ndkVersion`) override them. Android 16/17 APIs are only called behind runtime version checks, so the library still runs on Android 7.0+ devices.
 
 ## Device-to-Device Messaging
 
@@ -760,7 +877,7 @@ Asks the user to turn Bluetooth on. Android shows the system `ACTION_REQUEST_ENA
 
 #### `requestBluetoothPermission(permissions?)`
 
-Requests only the selected Android capabilities, or the Bluetooth permission on iOS. Supported capabilities are `scan`, `connect`, and `advertise`. The default is `['scan', 'connect']`; advertising is never requested implicitly.
+Requests only the selected Android capabilities, or the Bluetooth permission on iOS. Supported capabilities are `scan`, `connect`, `advertise`, and `ranging` (Android 16+; nothing to ask for on older releases). The default is `['scan', 'connect']`; advertising is never requested implicitly.
 
 On iOS, importing the package no longer shows the Bluetooth permission prompt: CoreBluetooth managers are created on first use. `requestBluetoothPermission()` shows the prompt when the user has not decided yet and resolves once they answer (up to 60 seconds); it resolves `false` immediately when access was denied or restricted. Any other central or peripheral call (`isBluetoothEnabled()`, `startScan()`, `startAdvertising()`, ...) also creates the manager and can show the prompt, so call `requestBluetoothPermission()` first to control when that happens. Until permission is granted, synchronous calls such as `startScan()` throw a "permission has not been granted yet" error.
 
@@ -777,7 +894,11 @@ Returns the platform/device Bluetooth feature set.
 
 Besides the long-standing flags, it reports:
 
-- `supportsChannelSounding`: iOS 27+ `CBCentralManager.supports(.channelSounding)` (hardware and region). Always `false` on Android, older iOS, or apps built with Xcode older than 27.
+- `supportsChannelSounding`: the hardware supports Channel Sounding. iOS 27+ `CBCentralManager.supports(.channelSounding)` (hardware and region; `false` in apps built with Xcode older than 27), Android 16+ `PackageManager.FEATURE_BLUETOOTH_LE_CHANNEL_SOUNDING`.
+- `supportsRssiRanging`: Android 16+ (API 36) with a ranging service. Always `false` on iOS.
+- `supportsExtendedScan`: the hardware receives extended advertisements (iOS `CBCentralManager.supports(.extendedScanAndConnect)`, Android 8+ `isLeExtendedAdvertisingSupported()`).
+- `supportsPeriodicAdvertising`: Android 8+ `isLePeriodicAdvertisingSupported()`. Always `false` on iOS.
+- `supportsDevicePresence`: Android 12+ with the [presence service](#device-presence-android-12) declared. Always `false` on iOS.
 - `supportsLeHighDataThroughputPhy`: Android 17+ (API 37) `BluetoothAdapter.isLeHighDataThroughputPhySupported()`. Always `false` on iOS.
 - `supportsConnectionSubrating`: Android 16 QPR2+ (API 36.1), where `requestSubrateMode()` exists. Always `false` on iOS.
 
@@ -866,6 +987,9 @@ Starts scanning for BLE devices.
     - `matchMode?` (`'aggressive' | 'sticky'`)
     - `legacy?` (boolean, Android 8+): Defaults to `true`. Set `false` to also receive extended advertisements.
     - `phy?` (`'le1m' | 'leCoded' | 'allSupported'`, Android 8+): Only applies when `legacy` is `false`.
+    - `scanType?` (`'active' | 'passive'`, Android 16 QPR2+ / API 36.1): `passive` does not ask for scan responses, which saves power.
+
+On Android 8+, scan results also carry `primaryPhy`, `secondaryPhy`, `advertisingSid` and `periodicAdvertisingIntervalMs` when the advertisement has them, and `advertisingData.appearance` when the device advertises one.
 
 Android filters are combined the way the platform does it: service UUIDs are alternatives (one `ScanFilter` each), and the name/address/manufacturer criteria apply to every one of them.
 
@@ -892,6 +1016,11 @@ Connects to a BLE device.
   - `notifyOnConnection?`, `notifyOnDisconnection?`, `notifyOnNotification?` (boolean, iOS): show a system alert for that event while the app is suspended (`CBConnectPeripheralOptionNotifyOn…Key`).
   - `requiresANCS?` (boolean, iOS 13+): require Apple Notification Center Service authorization for the link, for accessories that read the phone's notifications.
   - `enableTransportBridging?` (boolean, iOS 13+): bridge a Classic connection of a dual-mode accessory to LE.
+  - `startDelayMs?` (number, iOS): wait before connecting. Rounded up to whole seconds.
+  - `rssiThresholdDbm?` (number, Android 17 QPR2+ / API 37.2): with `autoConnect`, only connect once the signal is stronger than this (-127...20). The controller may ignore it. Ignored on older releases.
+  - `pathlossThresholdDb?` (number, Android 17 QPR2+ / API 37.2): with `autoConnect`, only connect once the path loss is below this (0...100). Takes priority over `rssiThresholdDbm`.
+  - `automaticMtu?` (boolean, Android 17+): `false` skips the MTU exchange the system does after connecting.
+  - `opportunistic?` (boolean, Android 17+): use the link without keeping it open.
 
 **Returns:** Promise<void>. Rejects when the timeout elapses first.
 
@@ -1011,8 +1140,19 @@ Use `addEventListener(eventName, callback)` for BLE status and data events.
 | `bondKeyMissing` | Android 16+: `{ deviceId }` when the peer lost its bond keys (`ACTION_KEY_MISSING`). Android 16 keeps the bond and disconnects; Android 17 first re-pairs on its own and only reports this if that fails. |
 | `encryptionChanged` | Android 16+: `{ deviceId, status, enabled, algorithm?, keySize?, transport? }` from `ACTION_ENCRYPTION_CHANGE`. |
 | `subrateChanged` | Android 16 QPR2+: `{ deviceId, mode, status }` from `onSubrateChange`; `mode` is `off`, `low`, `balanced`, `high`, `systemUpdate`, `notUpdated`, or `unknown`. |
-| `channelSoundingResults` | iOS 27+: `{ deviceId, distance?, error?, errorCode? }`, `distance` in metres. |
-| `channelSoundingCompleted` | iOS 27+: `{ deviceId, error?, errorCode? }` when a Channel Sounding session ends. |
+| `channelSoundingResults` | iOS 27+, Android 16+: `{ deviceId, distance?, error?, errorCode? }`, `distance` in metres. |
+| `channelSoundingCompleted` | iOS 27+, Android 16+: `{ deviceId, error?, errorCode? }` when a Channel Sounding session ends. |
+| `rangingStarted` | `{ deviceId, technology }` when a ranging session starts measuring. |
+| `rangingResults` | `{ deviceId, technology, distance?, confidence?, standardDeviation?, rssi?, delaySpread?, remoteTxPower?, error?, errorCode? }`, distances in metres. iOS only fills `distance` or `error`; `standardDeviation` needs API 36.1, `delaySpread` and `remoteTxPower` API 37. |
+| `rangingStopped` | `{ deviceId, technology, reason, error?, errorCode? }`. `reason` is `stopped`, `remoteRequest`, `unsupported`, `systemPolicy`, `noPeersFound` or `unknown`. |
+| `connectionParametersChanged` | Android 17 QPR2+: `{ deviceId, role, intervalMs, latency, supervisionTimeoutMs, status }` from `onConnectionUpdated`. `role` is this phone's role, `central` or `peripheral`. |
+| `appearanceChanged` | Android 17 QPR2+: `{ deviceId, appearance }` for bonded devices. |
+| `deviceNameChanged` | `{ deviceId, name }` when a remote device reports a new name (iOS: connected peripherals). |
+| `systemConnectionChanged` | After `startSystemConnectionEvents()`: `{ deviceId, name?, connected, transport? }`. |
+| `ancsAuthorizationChanged` | iOS: `{ deviceId, authorized }`. |
+| `extendedAdvertisingStateChanged` | Android 8+: `{ advertisingId, enabled, status }` when a set is paused, resumed or ends by itself. |
+| `devicePresenceChanged` | Android 12+, after `startObservingDevicePresence()`: `{ associationId, deviceId?, event }`. |
+| `associatedDevicesChanged` | iOS 18+: `{ change, id, name?, associationId }`; `change` is `added`, `removed` or `changed`. |
 | `peripheralReadRequest` | `{ centralId, serviceUUID, characteristicUUID, value }` |
 | `peripheralWriteRequest` | `{ centralId, serviceUUID, characteristicUUID, value }` |
 | `peripheralSubscribed` | `{ centralId, serviceUUID, characteristicUUID }` |
@@ -1074,9 +1214,17 @@ Receives `{ deviceId, serviceUUID, characteristicUUID, value: ArrayBuffer }[]` f
 
 Receives `BLEDevice[]` batches while scanning; each device appears once per batch with its latest advertisement. `options.batchIntervalMs` defaults to 100. Returns a remove function.
 
-#### `showDevicePicker(options)`, `getAssociatedDevices()`, `removeAssociatedDevice(associationId)`
+#### `showDevicePicker(options)`, `getAssociatedDevices()`, `removeAssociatedDevice(associationId)`, `renameAssociatedDevice(associationId)`
 
 See [System device picker](#system-device-picker).
+
+#### `startObservingDevicePresence(associationId)`, `stopObservingDevicePresence(associationId)`
+
+Android 12+. See [Device presence](#device-presence-android-12). iOS rejects with an unsupported error; `connect()` with `autoConnect` is the way to be woken there.
+
+#### `startSystemConnectionEvents(options?)`, `stopSystemConnectionEvents()`
+
+Emits `systemConnectionChanged` whenever a device connects to or disconnects from the phone, through any app. `deviceIds` limits it to known devices. iOS needs `serviceUUIDs` or `deviceIds`; Android cannot filter by service and ignores `serviceUUIDs`.
 
 #### `getSystemConnectedDevices(serviceUUIDs?)`
 
@@ -1141,6 +1289,38 @@ Clears the OS GATT attribute cache for a connected device so the next `discoverS
 
 **Returns:** Promise<boolean>
 
+#### `getMaximumUpdateValueLength(centralId)`
+
+Peripheral role: the longest value, in bytes, one notification to this central can carry. iOS reads `CBCentral.maximumUpdateValueLength` and needs the central to be subscribed; Android derives it from the negotiated MTU and needs it to be connected.
+
+**Returns:** Promise<number>
+
+#### `setDesiredConnectionLatency(centralId, latency)`
+
+Peripheral role, iOS: asks for a `'low' | 'medium' | 'high'` connection latency with a subscribed central. The system may choose another value. Android rejects with an unsupported error.
+
+#### `getAncsAuthorization(deviceId)`
+
+iOS 13+: whether the user lets a connected accessory read notifications. Changes arrive as `ancsAuthorizationChanged`. Android rejects with an unsupported error.
+
+**Returns:** Promise<boolean>
+
+#### `getLinkStatus(deviceId, transport?)`
+
+Android 16 QPR2+ (API 36.1): `{ connected, encrypted, encryptionAlgorithm?, keySize?, bonded, pairingAlgorithm?, keyMissingCount }` for the `'le'` (default) or `'bredr'` link. `pairingAlgorithm` and a per-transport `bonded` need Android 17+ (API 37). iOS and older Android reject with an unsupported error.
+
+**Returns:** Promise<LinkStatus>
+
+#### `getAppearance(deviceId)`
+
+Android 17 QPR2+ (API 37.2): the GAP appearance value the system cached for the device, or 0 when unknown. `appearanceChanged` reports changes for bonded devices. Rejects elsewhere.
+
+**Returns:** Promise<number>
+
+#### `disconnectAcl(deviceId, transport?)`
+
+Android 17 QPR2+ (API 37.2): drops the physical link (`'auto'`, `'le'` or `'bredr'`), including connections of other apps. Android only allows it for devices your app is associated with through `showDevicePicker()`. Resolves once the request was accepted; use `startSystemConnectionEvents()` to see the link go down. Rejects elsewhere.
+
 #### `getBondState(deviceId)`
 
 Returns Android bond state. iOS resolves to `unsupported`.
@@ -1153,6 +1333,10 @@ Starts Android pairing/bonding. iOS rejects with an unsupported error.
 
 **Returns:** Promise<BondState>
 
+#### `cancelBond(deviceId)`
+
+Android 17+ (API 37): cancels the bonding `createBond()` started. Rejects elsewhere.
+
 #### `getBondedDevices()`
 
 Lists devices bonded (paired) with the phone: `{ id, name?, type }[]`, where `type` is `'classic' | 'le' | 'dual' | 'unknown'` and `id` is the MAC address usable with `connect()`/`connectClassic()`. Android only; needs the `connect` permission on Android 12+. iOS keeps pairings private and resolves `[]`.
@@ -1161,7 +1345,7 @@ Lists devices bonded (paired) with the phone: `{ id, name?, type }[]`, where `ty
 
 #### `removeBond(deviceId)`
 
-Removes an Android bond when the OS exposes that operation. iOS rejects with an unsupported error.
+Removes an Android bond. On Android 16+ a device associated through `showDevicePicker()` goes through the public `CompanionDeviceManager.removeBond`; otherwise it depends on whether the OS exposes the operation. iOS rejects with an unsupported error.
 
 **Returns:** Promise<BondState>
 
@@ -1173,7 +1357,7 @@ Asks for an LE connection subrate mode: `'off' | 'low' | 'balanced' | 'high'` (`
 
 #### `startChannelSoundingSession(deviceId, options?)`, `stopChannelSoundingSession(deviceId)`
 
-Bluetooth Channel Sounding (distance ranging) with a connected peripheral, iOS 27+:
+Bluetooth Channel Sounding (distance ranging) with a connected peripheral, iOS 27+ or Android 16+. The same as [`startRangingSession(deviceId)`](#ranging) with the default options:
 
 ```ts
 const { supportsChannelSounding } = await getCapabilities()
@@ -1181,17 +1365,21 @@ if (supportsChannelSounding) {
   const stop = addEventListener('channelSoundingResults', ({ distance, error }) => {
     if (distance != null) console.log(`${distance.toFixed(2)} m`)
   })
-  await startChannelSoundingSession(deviceId) // role: 'initiator' (the only role iOS offers)
+  await startChannelSoundingSession(deviceId) // as the initiator
   // ...
   await stopChannelSoundingSession(deviceId) // channelSoundingCompleted follows
 }
 ```
 
-- Needs an N1-chip iPhone and a Bluetooth 6 Channel Sounding accessory, and works in the foreground only.
-- `startChannelSoundingSession` rejects when the device/region does not support Channel Sounding, when the peripheral is not connected, on iOS < 27, on Android (its `android.ranging` API is not wrapped), and in apps built with Xcode older than 27.
+- Needs a Bluetooth 6 Channel Sounding accessory and an N1-chip iPhone or an Android phone with Channel Sounding, and works in the foreground only. Android also needs the `RANGING` permission.
+- `startChannelSoundingSession` rejects when the device/region does not support Channel Sounding, when the peripheral is not connected (iOS), without the permission (Android), on iOS < 27 and Android < 16, and in iOS apps built with Xcode older than 27.
 - Each procedure emits `channelSoundingResults` (`distance` in metres, or `error`); the end of the session emits `channelSoundingCompleted`.
 
 **Returns:** Promise<void>
+
+#### `getRangingCapabilities()`, `startRangingSession(deviceId, options?)`, `stopRangingSession(deviceId)`
+
+See [Ranging](#ranging).
 
 #### `startExtendedAdvertising(options)`
 
@@ -1200,6 +1388,35 @@ Starts an Android BLE extended advertising set on Android 8+ hardware that suppo
 `txPowerLevel` (dBm) is clamped to what the OS accepts: -127...1 dBm, or -127...20 dBm on Android 17+ (API 37). `maxTxPower: true` asks for the strongest level the controller offers (`TX_POWER_MAX_AVAILABLE` on Android 17+, `TX_POWER_MAX` before).
 
 **Returns:** Promise<string>
+
+`durationMs` and `maxEvents` end the set on their own (`extendedAdvertisingStateChanged` reports it), `scanResponseData` fills the scan response of a `scannable` set, and `discoverable` (Android 14+) controls the discoverable flag.
+
+`periodic` adds a periodic advertising train, for example for a sensor that broadcasts to many receivers:
+
+```ts
+const id = await startExtendedAdvertising({
+  connectable: false, // the default with `periodic`
+  serviceUUIDs: ['180D'],
+  periodic: {
+    intervalMs: 200,
+    data: { manufacturerDataEntries: [{ companyId: 0xffff, data: '01' }] },
+  },
+})
+await updateExtendedAdvertising(id, {
+  periodicData: { manufacturerDataEntries: [{ companyId: 0xffff, data: '02' }] },
+})
+```
+
+It needs `getCapabilities().supportsPeriodicAdvertising` and a set that is not connectable, scannable, legacy or anonymous.
+
+#### Changing a running advertising set
+
+All of these are Android 8+, resolve once the controller confirmed the change, and reject with its error otherwise.
+
+- `updateExtendedAdvertising(advertisingId, { advertisingData?, scanResponseData?, periodicData? })` replaces the payloads given without restarting the set.
+- `setExtendedAdvertisingEnabled(advertisingId, enabled, { durationMs?, maxEvents? }?)` pauses or resumes it.
+- `setExtendedAdvertisingParameters(advertisingId, options)` changes PHY, interval, TX power and the other parameters. Pause the set first.
+- `setPeriodicAdvertisingEnabled(advertisingId, enabled)` stops or restarts the periodic train.
 
 #### `stopExtendedAdvertising(advertisingId)`
 
@@ -1210,6 +1427,8 @@ Stops an Android BLE extended advertising set.
 Opens BLE L2CAP channel streams. iOS uses CoreBluetooth LE Credit Based Channels. Android requires Android 10+. Publishing and outbound opening require encryption by default; pass `false` explicitly only for a deliberately insecure channel. Native servers admit at most 16 inbound channels globally and 4 per peer, closing excess channels immediately.
 
 #### `startClassicScan()`, `connectClassic()`, `startClassicServer()`, `writeClassic()`
+
+`classicDeviceFound` reports `bluetoothClass.deviceClass`; the exported `BluetoothDeviceClass` names its values, for example `BluetoothDeviceClass.AUDIO_VIDEO_HEARING_AID`.
 
 Android Classic Bluetooth RFCOMM discovery, client connection, server listener, write, disconnect, and receive events. iOS rejects with explicit unsupported errors because public iOS APIs do not expose arbitrary Classic RFCOMM.
 
