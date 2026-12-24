@@ -18,7 +18,7 @@ public extension ConnectOptions {
   /**
    * Create a new instance of `ConnectOptions`.
    */
-  init(timeoutMs: Double?, autoConnect: Bool?, notifyOnConnection: Bool?, notifyOnDisconnection: Bool?, notifyOnNotification: Bool?, requiresANCS: Bool?, enableTransportBridging: Bool?) {
+  init(timeoutMs: Double?, autoConnect: Bool?, notifyOnConnection: Bool?, notifyOnDisconnection: Bool?, notifyOnNotification: Bool?, requiresANCS: Bool?, enableTransportBridging: Bool?, startDelayMs: Double?, rssiThresholdDbm: Double?, pathlossThresholdDb: Double?, automaticMtu: Bool?, opportunistic: Bool?) {
     self.init({ () -> bridge.std__optional_double_ in
       if let __unwrappedValue = timeoutMs {
         return bridge.create_std__optional_double_(__unwrappedValue)
@@ -57,6 +57,36 @@ public extension ConnectOptions {
       }
     }(), { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = enableTransportBridging {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = startDelayMs {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = rssiThresholdDbm {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = pathlossThresholdDb {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = automaticMtu {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = opportunistic {
         return bridge.create_std__optional_bool_(__unwrappedValue)
       } else {
         return .init()
@@ -141,6 +171,66 @@ public extension ConnectOptions {
     return { () -> Bool? in
       if bridge.has_value_std__optional_bool_(self.__enableTransportBridging) {
         let __unwrapped = bridge.get_std__optional_bool_(self.__enableTransportBridging)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var startDelayMs: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__startDelayMs) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__startDelayMs)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var rssiThresholdDbm: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__rssiThresholdDbm) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__rssiThresholdDbm)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var pathlossThresholdDb: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__pathlossThresholdDb) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__pathlossThresholdDb)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var automaticMtu: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__automaticMtu) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__automaticMtu)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var opportunistic: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__opportunistic) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__opportunistic)
         return __unwrapped
       } else {
         return nil

@@ -45,6 +45,16 @@ namespace margelo::nitro::munimbluetooth {
       jni::local_ref<jni::JBoolean> requiresANCS = this->getFieldValue(fieldRequiresANCS);
       static const auto fieldEnableTransportBridging = clazz->getField<jni::JBoolean>("enableTransportBridging");
       jni::local_ref<jni::JBoolean> enableTransportBridging = this->getFieldValue(fieldEnableTransportBridging);
+      static const auto fieldStartDelayMs = clazz->getField<jni::JDouble>("startDelayMs");
+      jni::local_ref<jni::JDouble> startDelayMs = this->getFieldValue(fieldStartDelayMs);
+      static const auto fieldRssiThresholdDbm = clazz->getField<jni::JDouble>("rssiThresholdDbm");
+      jni::local_ref<jni::JDouble> rssiThresholdDbm = this->getFieldValue(fieldRssiThresholdDbm);
+      static const auto fieldPathlossThresholdDb = clazz->getField<jni::JDouble>("pathlossThresholdDb");
+      jni::local_ref<jni::JDouble> pathlossThresholdDb = this->getFieldValue(fieldPathlossThresholdDb);
+      static const auto fieldAutomaticMtu = clazz->getField<jni::JBoolean>("automaticMtu");
+      jni::local_ref<jni::JBoolean> automaticMtu = this->getFieldValue(fieldAutomaticMtu);
+      static const auto fieldOpportunistic = clazz->getField<jni::JBoolean>("opportunistic");
+      jni::local_ref<jni::JBoolean> opportunistic = this->getFieldValue(fieldOpportunistic);
       return ConnectOptions(
         timeoutMs != nullptr ? std::make_optional(timeoutMs->value()) : std::nullopt,
         autoConnect != nullptr ? std::make_optional(static_cast<bool>(autoConnect->value())) : std::nullopt,
@@ -52,7 +62,12 @@ namespace margelo::nitro::munimbluetooth {
         notifyOnDisconnection != nullptr ? std::make_optional(static_cast<bool>(notifyOnDisconnection->value())) : std::nullopt,
         notifyOnNotification != nullptr ? std::make_optional(static_cast<bool>(notifyOnNotification->value())) : std::nullopt,
         requiresANCS != nullptr ? std::make_optional(static_cast<bool>(requiresANCS->value())) : std::nullopt,
-        enableTransportBridging != nullptr ? std::make_optional(static_cast<bool>(enableTransportBridging->value())) : std::nullopt
+        enableTransportBridging != nullptr ? std::make_optional(static_cast<bool>(enableTransportBridging->value())) : std::nullopt,
+        startDelayMs != nullptr ? std::make_optional(startDelayMs->value()) : std::nullopt,
+        rssiThresholdDbm != nullptr ? std::make_optional(rssiThresholdDbm->value()) : std::nullopt,
+        pathlossThresholdDb != nullptr ? std::make_optional(pathlossThresholdDb->value()) : std::nullopt,
+        automaticMtu != nullptr ? std::make_optional(static_cast<bool>(automaticMtu->value())) : std::nullopt,
+        opportunistic != nullptr ? std::make_optional(static_cast<bool>(opportunistic->value())) : std::nullopt
       );
     }
 
@@ -62,7 +77,7 @@ namespace margelo::nitro::munimbluetooth {
      */
     [[maybe_unused]]
     static jni::local_ref<JConnectOptions::javaobject> fromCpp(const ConnectOptions& value) {
-      using JSignature = JConnectOptions(jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
+      using JSignature = JConnectOptions(jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -73,7 +88,12 @@ namespace margelo::nitro::munimbluetooth {
         value.notifyOnDisconnection.has_value() ? jni::JBoolean::valueOf(value.notifyOnDisconnection.value()) : nullptr,
         value.notifyOnNotification.has_value() ? jni::JBoolean::valueOf(value.notifyOnNotification.value()) : nullptr,
         value.requiresANCS.has_value() ? jni::JBoolean::valueOf(value.requiresANCS.value()) : nullptr,
-        value.enableTransportBridging.has_value() ? jni::JBoolean::valueOf(value.enableTransportBridging.value()) : nullptr
+        value.enableTransportBridging.has_value() ? jni::JBoolean::valueOf(value.enableTransportBridging.value()) : nullptr,
+        value.startDelayMs.has_value() ? jni::JDouble::valueOf(value.startDelayMs.value()) : nullptr,
+        value.rssiThresholdDbm.has_value() ? jni::JDouble::valueOf(value.rssiThresholdDbm.value()) : nullptr,
+        value.pathlossThresholdDb.has_value() ? jni::JDouble::valueOf(value.pathlossThresholdDb.value()) : nullptr,
+        value.automaticMtu.has_value() ? jni::JBoolean::valueOf(value.automaticMtu.value()) : nullptr,
+        value.opportunistic.has_value() ? jni::JBoolean::valueOf(value.opportunistic.value()) : nullptr
       );
     }
   };

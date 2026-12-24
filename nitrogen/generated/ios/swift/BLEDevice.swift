@@ -18,7 +18,7 @@ public extension BLEDevice {
   /**
    * Create a new instance of `BLEDevice`.
    */
-  init(id: String, name: String?, localName: String?, rssi: Double?, advertisingData: AdvertisingDataTypes?, serviceUUIDs: [String]?, serviceData: [ServiceDataEntry]?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: [ManufacturerDataEntry]?, txPowerLevel: Double?, isConnectable: Bool?) {
+  init(id: String, name: String?, localName: String?, rssi: Double?, advertisingData: AdvertisingDataTypes?, serviceUUIDs: [String]?, serviceData: [ServiceDataEntry]?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: [ManufacturerDataEntry]?, txPowerLevel: Double?, isConnectable: Bool?, primaryPhy: BluetoothPhy?, secondaryPhy: BluetoothPhy?, advertisingSid: Double?, periodicAdvertisingIntervalMs: Double?) {
     self.init(std.string(id), { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = name {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -100,6 +100,30 @@ public extension BLEDevice {
     }(), { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = isConnectable {
         return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_BluetoothPhy_ in
+      if let __unwrappedValue = primaryPhy {
+        return bridge.create_std__optional_BluetoothPhy_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_BluetoothPhy_ in
+      if let __unwrappedValue = secondaryPhy {
+        return bridge.create_std__optional_BluetoothPhy_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = advertisingSid {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = periodicAdvertisingIntervalMs {
+        return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -229,6 +253,40 @@ public extension BLEDevice {
     return { () -> Bool? in
       if bridge.has_value_std__optional_bool_(self.__isConnectable) {
         let __unwrapped = bridge.get_std__optional_bool_(self.__isConnectable)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var primaryPhy: BluetoothPhy? {
+    return (bridge.has_value_std__optional_BluetoothPhy_(self.__primaryPhy) ? bridge.get_std__optional_BluetoothPhy_(self.__primaryPhy) : nil)
+  }
+  
+  @inline(__always)
+  var secondaryPhy: BluetoothPhy? {
+    return (bridge.has_value_std__optional_BluetoothPhy_(self.__secondaryPhy) ? bridge.get_std__optional_BluetoothPhy_(self.__secondaryPhy) : nil)
+  }
+  
+  @inline(__always)
+  var advertisingSid: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__advertisingSid) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__advertisingSid)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var periodicAdvertisingIntervalMs: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__periodicAdvertisingIntervalMs) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__periodicAdvertisingIntervalMs)
         return __unwrapped
       } else {
         return nil

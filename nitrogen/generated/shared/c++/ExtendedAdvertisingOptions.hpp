@@ -34,6 +34,8 @@ namespace margelo::nitro::munimbluetooth { struct ManufacturerDataEntry; }
 namespace margelo::nitro::munimbluetooth { struct AdvertisingDataTypes; }
 // Forward declaration of `BluetoothPhy` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class BluetoothPhy; }
+// Forward declaration of `PeriodicAdvertisingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct PeriodicAdvertisingOptions; }
 
 #include <string>
 #include <vector>
@@ -41,6 +43,7 @@ namespace margelo::nitro::munimbluetooth { enum class BluetoothPhy; }
 #include "ManufacturerDataEntry.hpp"
 #include "AdvertisingDataTypes.hpp"
 #include "BluetoothPhy.hpp"
+#include "PeriodicAdvertisingOptions.hpp"
 
 namespace margelo::nitro::munimbluetooth {
 
@@ -65,10 +68,15 @@ namespace margelo::nitro::munimbluetooth {
     std::optional<bool> maxTxPower     SWIFT_PRIVATE;
     std::optional<BluetoothPhy> primaryPhy     SWIFT_PRIVATE;
     std::optional<BluetoothPhy> secondaryPhy     SWIFT_PRIVATE;
+    std::optional<bool> discoverable     SWIFT_PRIVATE;
+    std::optional<AdvertisingDataTypes> scanResponseData     SWIFT_PRIVATE;
+    std::optional<double> durationMs     SWIFT_PRIVATE;
+    std::optional<double> maxEvents     SWIFT_PRIVATE;
+    std::optional<PeriodicAdvertisingOptions> periodic     SWIFT_PRIVATE;
 
   public:
     ExtendedAdvertisingOptions() = default;
-    explicit ExtendedAdvertisingOptions(std::optional<std::vector<std::string>> serviceUUIDs, std::optional<std::string> localName, std::optional<std::string> manufacturerData, std::optional<double> manufacturerCompanyId, std::optional<std::vector<ManufacturerDataEntry>> manufacturerDataEntries, std::optional<AdvertisingDataTypes> advertisingData, std::optional<bool> connectable, std::optional<bool> scannable, std::optional<bool> legacyMode, std::optional<bool> anonymous, std::optional<bool> includeTxPower, std::optional<double> interval, std::optional<double> txPowerLevel, std::optional<bool> maxTxPower, std::optional<BluetoothPhy> primaryPhy, std::optional<BluetoothPhy> secondaryPhy): serviceUUIDs(serviceUUIDs), localName(localName), manufacturerData(manufacturerData), manufacturerCompanyId(manufacturerCompanyId), manufacturerDataEntries(manufacturerDataEntries), advertisingData(advertisingData), connectable(connectable), scannable(scannable), legacyMode(legacyMode), anonymous(anonymous), includeTxPower(includeTxPower), interval(interval), txPowerLevel(txPowerLevel), maxTxPower(maxTxPower), primaryPhy(primaryPhy), secondaryPhy(secondaryPhy) {}
+    explicit ExtendedAdvertisingOptions(std::optional<std::vector<std::string>> serviceUUIDs, std::optional<std::string> localName, std::optional<std::string> manufacturerData, std::optional<double> manufacturerCompanyId, std::optional<std::vector<ManufacturerDataEntry>> manufacturerDataEntries, std::optional<AdvertisingDataTypes> advertisingData, std::optional<bool> connectable, std::optional<bool> scannable, std::optional<bool> legacyMode, std::optional<bool> anonymous, std::optional<bool> includeTxPower, std::optional<double> interval, std::optional<double> txPowerLevel, std::optional<bool> maxTxPower, std::optional<BluetoothPhy> primaryPhy, std::optional<BluetoothPhy> secondaryPhy, std::optional<bool> discoverable, std::optional<AdvertisingDataTypes> scanResponseData, std::optional<double> durationMs, std::optional<double> maxEvents, std::optional<PeriodicAdvertisingOptions> periodic): serviceUUIDs(serviceUUIDs), localName(localName), manufacturerData(manufacturerData), manufacturerCompanyId(manufacturerCompanyId), manufacturerDataEntries(manufacturerDataEntries), advertisingData(advertisingData), connectable(connectable), scannable(scannable), legacyMode(legacyMode), anonymous(anonymous), includeTxPower(includeTxPower), interval(interval), txPowerLevel(txPowerLevel), maxTxPower(maxTxPower), primaryPhy(primaryPhy), secondaryPhy(secondaryPhy), discoverable(discoverable), scanResponseData(scanResponseData), durationMs(durationMs), maxEvents(maxEvents), periodic(periodic) {}
 
   public:
     friend bool operator==(const ExtendedAdvertisingOptions& lhs, const ExtendedAdvertisingOptions& rhs) = default;
@@ -99,7 +107,12 @@ namespace margelo::nitro {
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "txPowerLevel"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "maxTxPower"))),
         JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "primaryPhy"))),
-        JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "secondaryPhy")))
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "secondaryPhy"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "discoverable"))),
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::AdvertisingDataTypes>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "scanResponseData"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "durationMs"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "maxEvents"))),
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::PeriodicAdvertisingOptions>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "periodic")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimbluetooth::ExtendedAdvertisingOptions& arg) {
@@ -120,6 +133,11 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "maxTxPower"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.maxTxPower));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "primaryPhy"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::toJSI(runtime, arg.primaryPhy));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "secondaryPhy"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::toJSI(runtime, arg.secondaryPhy));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "discoverable"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.discoverable));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "scanResponseData"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::AdvertisingDataTypes>>::toJSI(runtime, arg.scanResponseData));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "durationMs"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.durationMs));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "maxEvents"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.maxEvents));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "periodic"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::PeriodicAdvertisingOptions>>::toJSI(runtime, arg.periodic));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -146,6 +164,11 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "maxTxPower")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "primaryPhy")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "secondaryPhy")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "discoverable")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::AdvertisingDataTypes>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "scanResponseData")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "durationMs")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "maxEvents")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::PeriodicAdvertisingOptions>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "periodic")))) return false;
       return true;
     }
   };

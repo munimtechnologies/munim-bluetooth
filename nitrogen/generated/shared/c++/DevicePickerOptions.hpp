@@ -30,11 +30,14 @@
 
 // Forward declaration of `DevicePickerFilter` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
+// Forward declaration of `DevicePickerTimeout` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class DevicePickerTimeout; }
 
 #include "DevicePickerFilter.hpp"
 #include <vector>
 #include <string>
 #include <optional>
+#include "DevicePickerTimeout.hpp"
 
 namespace margelo::nitro::munimbluetooth {
 
@@ -46,10 +49,14 @@ namespace margelo::nitro::munimbluetooth {
     std::vector<DevicePickerFilter> filters     SWIFT_PRIVATE;
     std::optional<std::string> displayName     SWIFT_PRIVATE;
     std::optional<bool> singleDevice     SWIFT_PRIVATE;
+    std::optional<DevicePickerTimeout> discoveryTimeout     SWIFT_PRIVATE;
+    std::optional<bool> nearbyOnly     SWIFT_PRIVATE;
+    std::optional<bool> allowRename     SWIFT_PRIVATE;
+    std::optional<bool> finishSetupInApp     SWIFT_PRIVATE;
 
   public:
     DevicePickerOptions() = default;
-    explicit DevicePickerOptions(std::vector<DevicePickerFilter> filters, std::optional<std::string> displayName, std::optional<bool> singleDevice): filters(filters), displayName(displayName), singleDevice(singleDevice) {}
+    explicit DevicePickerOptions(std::vector<DevicePickerFilter> filters, std::optional<std::string> displayName, std::optional<bool> singleDevice, std::optional<DevicePickerTimeout> discoveryTimeout, std::optional<bool> nearbyOnly, std::optional<bool> allowRename, std::optional<bool> finishSetupInApp): filters(filters), displayName(displayName), singleDevice(singleDevice), discoveryTimeout(discoveryTimeout), nearbyOnly(nearbyOnly), allowRename(allowRename), finishSetupInApp(finishSetupInApp) {}
 
   public:
     friend bool operator==(const DevicePickerOptions& lhs, const DevicePickerOptions& rhs) = default;
@@ -67,7 +74,11 @@ namespace margelo::nitro {
       return margelo::nitro::munimbluetooth::DevicePickerOptions(
         JSIConverter<std::vector<margelo::nitro::munimbluetooth::DevicePickerFilter>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "filters"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "displayName"))),
-        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "singleDevice")))
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "singleDevice"))),
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::DevicePickerTimeout>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "discoveryTimeout"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nearbyOnly"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "allowRename"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "finishSetupInApp")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimbluetooth::DevicePickerOptions& arg) {
@@ -75,6 +86,10 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "filters"), JSIConverter<std::vector<margelo::nitro::munimbluetooth::DevicePickerFilter>>::toJSI(runtime, arg.filters));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "displayName"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.displayName));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "singleDevice"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.singleDevice));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "discoveryTimeout"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::DevicePickerTimeout>>::toJSI(runtime, arg.discoveryTimeout));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "nearbyOnly"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.nearbyOnly));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "allowRename"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.allowRename));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "finishSetupInApp"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.finishSetupInApp));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -88,6 +103,10 @@ namespace margelo::nitro {
       if (!JSIConverter<std::vector<margelo::nitro::munimbluetooth::DevicePickerFilter>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "filters")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "displayName")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "singleDevice")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::DevicePickerTimeout>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "discoveryTimeout")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nearbyOnly")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "allowRename")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "finishSetupInApp")))) return false;
       return true;
     }
   };

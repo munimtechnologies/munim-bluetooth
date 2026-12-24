@@ -36,6 +36,8 @@ namespace margelo::nitro::munimbluetooth { enum class ScanCallbackType; }
 namespace margelo::nitro::munimbluetooth { enum class ScanMatchMode; }
 // Forward declaration of `ScanPhy` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ScanPhy; }
+// Forward declaration of `ScanType` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ScanType; }
 
 #include <string>
 #include <vector>
@@ -44,6 +46,7 @@ namespace margelo::nitro::munimbluetooth { enum class ScanPhy; }
 #include "ScanCallbackType.hpp"
 #include "ScanMatchMode.hpp"
 #include "ScanPhy.hpp"
+#include "ScanType.hpp"
 
 namespace margelo::nitro::munimbluetooth {
 
@@ -67,10 +70,11 @@ namespace margelo::nitro::munimbluetooth {
     std::optional<ScanMatchMode> matchMode     SWIFT_PRIVATE;
     std::optional<bool> legacy     SWIFT_PRIVATE;
     std::optional<ScanPhy> phy     SWIFT_PRIVATE;
+    std::optional<ScanType> scanType     SWIFT_PRIVATE;
 
   public:
     ScanOptions() = default;
-    explicit ScanOptions(std::optional<std::vector<std::string>> serviceUUIDs, std::optional<bool> allowDuplicates, std::optional<ScanMode> scanMode, std::optional<double> rssiThreshold, std::optional<std::string> namePrefix, std::optional<std::string> deviceName, std::optional<std::string> deviceAddress, std::optional<double> manufacturerId, std::optional<std::string> manufacturerData, std::optional<std::string> manufacturerDataMask, std::optional<double> reportDelayMs, std::optional<ScanCallbackType> callbackType, std::optional<ScanMatchMode> matchMode, std::optional<bool> legacy, std::optional<ScanPhy> phy): serviceUUIDs(serviceUUIDs), allowDuplicates(allowDuplicates), scanMode(scanMode), rssiThreshold(rssiThreshold), namePrefix(namePrefix), deviceName(deviceName), deviceAddress(deviceAddress), manufacturerId(manufacturerId), manufacturerData(manufacturerData), manufacturerDataMask(manufacturerDataMask), reportDelayMs(reportDelayMs), callbackType(callbackType), matchMode(matchMode), legacy(legacy), phy(phy) {}
+    explicit ScanOptions(std::optional<std::vector<std::string>> serviceUUIDs, std::optional<bool> allowDuplicates, std::optional<ScanMode> scanMode, std::optional<double> rssiThreshold, std::optional<std::string> namePrefix, std::optional<std::string> deviceName, std::optional<std::string> deviceAddress, std::optional<double> manufacturerId, std::optional<std::string> manufacturerData, std::optional<std::string> manufacturerDataMask, std::optional<double> reportDelayMs, std::optional<ScanCallbackType> callbackType, std::optional<ScanMatchMode> matchMode, std::optional<bool> legacy, std::optional<ScanPhy> phy, std::optional<ScanType> scanType): serviceUUIDs(serviceUUIDs), allowDuplicates(allowDuplicates), scanMode(scanMode), rssiThreshold(rssiThreshold), namePrefix(namePrefix), deviceName(deviceName), deviceAddress(deviceAddress), manufacturerId(manufacturerId), manufacturerData(manufacturerData), manufacturerDataMask(manufacturerDataMask), reportDelayMs(reportDelayMs), callbackType(callbackType), matchMode(matchMode), legacy(legacy), phy(phy), scanType(scanType) {}
 
   public:
     friend bool operator==(const ScanOptions& lhs, const ScanOptions& rhs) = default;
@@ -100,7 +104,8 @@ namespace margelo::nitro {
         JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanCallbackType>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "callbackType"))),
         JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanMatchMode>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "matchMode"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "legacy"))),
-        JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanPhy>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "phy")))
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanPhy>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "phy"))),
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanType>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "scanType")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimbluetooth::ScanOptions& arg) {
@@ -120,6 +125,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "matchMode"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanMatchMode>>::toJSI(runtime, arg.matchMode));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "legacy"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.legacy));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "phy"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanPhy>>::toJSI(runtime, arg.phy));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "scanType"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanType>>::toJSI(runtime, arg.scanType));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -145,6 +151,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanMatchMode>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "matchMode")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "legacy")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanPhy>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "phy")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::ScanType>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "scanType")))) return false;
       return true;
     }
   };

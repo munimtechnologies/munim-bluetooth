@@ -49,6 +49,12 @@ namespace margelo::nitro::munimbluetooth { struct MultipeerPeer; }
 namespace margelo::nitro::munimbluetooth { enum class MultipeerPeerState; }
 // Forward declaration of `MultipeerDiscoveryInfoEntry` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct MultipeerDiscoveryInfoEntry; }
+// Forward declaration of `RangingCapabilities` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingCapabilities; }
+// Forward declaration of `RangingAvailability` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingAvailability; }
+// Forward declaration of `LinkStatus` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct LinkStatus; }
 // Forward declaration of `SystemConnectedDevice` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct SystemConnectedDevice; }
 // Forward declaration of `AssociatedDevice` to properly resolve imports.
@@ -71,6 +77,8 @@ namespace margelo::nitro::munimbluetooth { enum class ScanCallbackType; }
 namespace margelo::nitro::munimbluetooth { enum class ScanMatchMode; }
 // Forward declaration of `ScanPhy` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class ScanPhy; }
+// Forward declaration of `ScanType` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ScanType; }
 // Forward declaration of `ConnectOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ConnectOptions; }
 // Forward declaration of `WriteType` to properly resolve imports.
@@ -83,6 +91,10 @@ namespace margelo::nitro::munimbluetooth { enum class ConnectionPriority; }
 namespace margelo::nitro::munimbluetooth { enum class BluetoothPhyOption; }
 // Forward declaration of `ExtendedAdvertisingOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingOptions; }
+// Forward declaration of `PeriodicAdvertisingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct PeriodicAdvertisingOptions; }
+// Forward declaration of `ExtendedAdvertisingUpdate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingUpdate; }
 // Forward declaration of `BackgroundSessionOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct BackgroundSessionOptions; }
 // Forward declaration of `MultipeerSessionOptions` to properly resolve imports.
@@ -91,6 +103,26 @@ namespace margelo::nitro::munimbluetooth { struct MultipeerSessionOptions; }
 namespace margelo::nitro::munimbluetooth { enum class MultipeerEncryptionPreference; }
 // Forward declaration of `SubrateMode` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class SubrateMode; }
+// Forward declaration of `RangingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingOptions; }
+// Forward declaration of `RangingTechnology` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingTechnology; }
+// Forward declaration of `RangingRole` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingRole; }
+// Forward declaration of `RangingUpdateRate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingUpdateRate; }
+// Forward declaration of `RangingEnvironment` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingEnvironment; }
+// Forward declaration of `RangingSight` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class RangingSight; }
+// Forward declaration of `LinkTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class LinkTransport; }
+// Forward declaration of `AclTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class AclTransport; }
+// Forward declaration of `SystemConnectionEventOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct SystemConnectionEventOptions; }
+// Forward declaration of `ConnectionLatency` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ConnectionLatency; }
 // Forward declaration of `CharacteristicNotification` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct CharacteristicNotification; }
 // Forward declaration of `BLEDevice` to properly resolve imports.
@@ -99,6 +131,8 @@ namespace margelo::nitro::munimbluetooth { struct BLEDevice; }
 namespace margelo::nitro::munimbluetooth { struct DevicePickerOptions; }
 // Forward declaration of `DevicePickerFilter` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
+// Forward declaration of `DevicePickerTimeout` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class DevicePickerTimeout; }
 
 #include "AdvertisingDataTypes.hpp"
 #include <NitroModules/Promise.hpp>
@@ -148,6 +182,12 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "JMultipeerPeerState.hpp"
 #include "MultipeerDiscoveryInfoEntry.hpp"
 #include "JMultipeerDiscoveryInfoEntry.hpp"
+#include "RangingCapabilities.hpp"
+#include "JRangingCapabilities.hpp"
+#include "RangingAvailability.hpp"
+#include "JRangingAvailability.hpp"
+#include "LinkStatus.hpp"
+#include "JLinkStatus.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/JArrayBuffer.hpp>
 #include "SystemConnectedDevice.hpp"
@@ -172,6 +212,8 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "JScanMatchMode.hpp"
 #include "ScanPhy.hpp"
 #include "JScanPhy.hpp"
+#include "ScanType.hpp"
+#include "JScanType.hpp"
 #include "ConnectOptions.hpp"
 #include "JConnectOptions.hpp"
 #include "WriteType.hpp"
@@ -184,6 +226,10 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "JBluetoothPhyOption.hpp"
 #include "ExtendedAdvertisingOptions.hpp"
 #include "JExtendedAdvertisingOptions.hpp"
+#include "PeriodicAdvertisingOptions.hpp"
+#include "JPeriodicAdvertisingOptions.hpp"
+#include "ExtendedAdvertisingUpdate.hpp"
+#include "JExtendedAdvertisingUpdate.hpp"
 #include "BackgroundSessionOptions.hpp"
 #include "JBackgroundSessionOptions.hpp"
 #include "MultipeerSessionOptions.hpp"
@@ -192,6 +238,26 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "JMultipeerEncryptionPreference.hpp"
 #include "SubrateMode.hpp"
 #include "JSubrateMode.hpp"
+#include "RangingOptions.hpp"
+#include "JRangingOptions.hpp"
+#include "RangingTechnology.hpp"
+#include "JRangingTechnology.hpp"
+#include "RangingRole.hpp"
+#include "JRangingRole.hpp"
+#include "RangingUpdateRate.hpp"
+#include "JRangingUpdateRate.hpp"
+#include "RangingEnvironment.hpp"
+#include "JRangingEnvironment.hpp"
+#include "RangingSight.hpp"
+#include "JRangingSight.hpp"
+#include "LinkTransport.hpp"
+#include "JLinkTransport.hpp"
+#include "AclTransport.hpp"
+#include "JAclTransport.hpp"
+#include "SystemConnectionEventOptions.hpp"
+#include "JSystemConnectionEventOptions.hpp"
+#include "ConnectionLatency.hpp"
+#include "JConnectionLatency.hpp"
 #include "CharacteristicNotification.hpp"
 #include <functional>
 #include "JFunc_void_std__vector_CharacteristicNotification_.hpp"
@@ -204,6 +270,8 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerFilter; }
 #include "JDevicePickerOptions.hpp"
 #include "DevicePickerFilter.hpp"
 #include "JDevicePickerFilter.hpp"
+#include "DevicePickerTimeout.hpp"
+#include "JDevicePickerTimeout.hpp"
 
 namespace margelo::nitro::munimbluetooth {
 
@@ -810,6 +878,66 @@ namespace margelo::nitro::munimbluetooth {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* advertisingId */)>("stopExtendedAdvertising");
     method(_javaPart, jni::make_jstring(advertisingId));
   }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::updateExtendedAdvertising(const std::string& advertisingId, const ExtendedAdvertisingUpdate& update) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* advertisingId */, jni::alias_ref<JExtendedAdvertisingUpdate> /* update */)>("updateExtendedAdvertising");
+    auto __result = method(_javaPart, jni::make_jstring(advertisingId), JExtendedAdvertisingUpdate::fromCpp(update));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::setExtendedAdvertisingEnabled(const std::string& advertisingId, bool enabled, double durationMs, double maxEvents) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* advertisingId */, jboolean /* enabled */, double /* durationMs */, double /* maxEvents */)>("setExtendedAdvertisingEnabled");
+    auto __result = method(_javaPart, jni::make_jstring(advertisingId), enabled, durationMs, maxEvents);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::setExtendedAdvertisingParameters(const std::string& advertisingId, const ExtendedAdvertisingOptions& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* advertisingId */, jni::alias_ref<JExtendedAdvertisingOptions> /* options */)>("setExtendedAdvertisingParameters");
+    auto __result = method(_javaPart, jni::make_jstring(advertisingId), JExtendedAdvertisingOptions::fromCpp(options));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::setPeriodicAdvertisingEnabled(const std::string& advertisingId, bool enabled) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* advertisingId */, jboolean /* enabled */)>("setPeriodicAdvertisingEnabled");
+    auto __result = method(_javaPart, jni::make_jstring(advertisingId), enabled);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
   std::shared_ptr<Promise<L2CAPChannel>> JHybridMunimBluetoothSpec::publishL2CAPChannel(std::optional<bool> encryptionRequired) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JBoolean> /* encryptionRequired */)>("publishL2CAPChannel");
     auto __result = method(_javaPart, encryptionRequired.has_value() ? jni::JBoolean::valueOf(encryptionRequired.value()) : nullptr);
@@ -1064,6 +1192,180 @@ namespace margelo::nitro::munimbluetooth {
       return __promise;
     }();
   }
+  std::shared_ptr<Promise<RangingCapabilities>> JHybridMunimBluetoothSpec::getRangingCapabilities() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getRangingCapabilities");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<RangingCapabilities>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JRangingCapabilities>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::startRangingSession(const std::string& deviceId, const RangingOptions& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */, jni::alias_ref<JRangingOptions> /* options */)>("startRangingSession");
+    auto __result = method(_javaPart, jni::make_jstring(deviceId), JRangingOptions::fromCpp(options));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::stopRangingSession(const std::string& deviceId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */)>("stopRangingSession");
+    auto __result = method(_javaPart, jni::make_jstring(deviceId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<LinkStatus>> JHybridMunimBluetoothSpec::getLinkStatus(const std::string& deviceId, LinkTransport transport) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */, jni::alias_ref<JLinkTransport> /* transport */)>("getLinkStatus");
+    auto __result = method(_javaPart, jni::make_jstring(deviceId), JLinkTransport::fromCpp(transport));
+    return [&]() {
+      auto __promise = Promise<LinkStatus>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JLinkStatus>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::cancelBond(const std::string& deviceId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */)>("cancelBond");
+    auto __result = method(_javaPart, jni::make_jstring(deviceId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::disconnectAcl(const std::string& deviceId, AclTransport transport) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */, jni::alias_ref<JAclTransport> /* transport */)>("disconnectAcl");
+    auto __result = method(_javaPart, jni::make_jstring(deviceId), JAclTransport::fromCpp(transport));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<double>> JHybridMunimBluetoothSpec::getAppearance(const std::string& deviceId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */)>("getAppearance");
+    auto __result = method(_javaPart, jni::make_jstring(deviceId));
+    return [&]() {
+      auto __promise = Promise<double>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JDouble>(__boxedResult);
+        __promise->resolve(__result->value());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::startSystemConnectionEvents(const SystemConnectionEventOptions& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JSystemConnectionEventOptions> /* options */)>("startSystemConnectionEvents");
+    auto __result = method(_javaPart, JSystemConnectionEventOptions::fromCpp(options));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridMunimBluetoothSpec::stopSystemConnectionEvents() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("stopSystemConnectionEvents");
+    method(_javaPart);
+  }
+  std::shared_ptr<Promise<bool>> JHybridMunimBluetoothSpec::getAncsAuthorization(const std::string& deviceId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */)>("getAncsAuthorization");
+    auto __result = method(_javaPart, jni::make_jstring(deviceId));
+    return [&]() {
+      auto __promise = Promise<bool>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JBoolean>(__boxedResult);
+        __promise->resolve(static_cast<bool>(__result->value()));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<double>> JHybridMunimBluetoothSpec::getMaximumUpdateValueLength(const std::string& centralId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* centralId */)>("getMaximumUpdateValueLength");
+    auto __result = method(_javaPart, jni::make_jstring(centralId));
+    return [&]() {
+      auto __promise = Promise<double>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JDouble>(__boxedResult);
+        __promise->resolve(__result->value());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::setDesiredConnectionLatency(const std::string& centralId, ConnectionLatency latency) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* centralId */, jni::alias_ref<JConnectionLatency> /* latency */)>("setDesiredConnectionLatency");
+    auto __result = method(_javaPart, jni::make_jstring(centralId), JConnectionLatency::fromCpp(latency));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
   std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> JHybridMunimBluetoothSpec::readCharacteristicBytes(const std::string& deviceId, const std::string& serviceUUID, const std::string& characteristicUUID) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* deviceId */, jni::alias_ref<jni::JString> /* serviceUUID */, jni::alias_ref<jni::JString> /* characteristicUUID */)>("readCharacteristicBytes");
     auto __result = method(_javaPart, jni::make_jstring(deviceId), jni::make_jstring(serviceUUID), jni::make_jstring(characteristicUUID));
@@ -1207,6 +1509,51 @@ namespace margelo::nitro::munimbluetooth {
   }
   std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::removeAssociatedDevice(const std::string& associationId) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* associationId */)>("removeAssociatedDevice");
+    auto __result = method(_javaPart, jni::make_jstring(associationId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::renameAssociatedDevice(const std::string& associationId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* associationId */)>("renameAssociatedDevice");
+    auto __result = method(_javaPart, jni::make_jstring(associationId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::startObservingDevicePresence(const std::string& associationId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* associationId */)>("startObservingDevicePresence");
+    auto __result = method(_javaPart, jni::make_jstring(associationId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridMunimBluetoothSpec::stopObservingDevicePresence(const std::string& associationId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* associationId */)>("stopObservingDevicePresence");
     auto __result = method(_javaPart, jni::make_jstring(associationId));
     return [&]() {
       auto __promise = Promise<void>::create();

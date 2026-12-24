@@ -34,6 +34,8 @@ namespace margelo::nitro::munimbluetooth { struct AdvertisingDataTypes; }
 namespace margelo::nitro::munimbluetooth { struct ServiceDataEntry; }
 // Forward declaration of `ManufacturerDataEntry` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ManufacturerDataEntry; }
+// Forward declaration of `BluetoothPhy` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class BluetoothPhy; }
 
 #include <string>
 #include <optional>
@@ -41,6 +43,7 @@ namespace margelo::nitro::munimbluetooth { struct ManufacturerDataEntry; }
 #include <vector>
 #include "ServiceDataEntry.hpp"
 #include "ManufacturerDataEntry.hpp"
+#include "BluetoothPhy.hpp"
 
 namespace margelo::nitro::munimbluetooth {
 
@@ -61,10 +64,14 @@ namespace margelo::nitro::munimbluetooth {
     std::optional<std::vector<ManufacturerDataEntry>> manufacturerDataEntries     SWIFT_PRIVATE;
     std::optional<double> txPowerLevel     SWIFT_PRIVATE;
     std::optional<bool> isConnectable     SWIFT_PRIVATE;
+    std::optional<BluetoothPhy> primaryPhy     SWIFT_PRIVATE;
+    std::optional<BluetoothPhy> secondaryPhy     SWIFT_PRIVATE;
+    std::optional<double> advertisingSid     SWIFT_PRIVATE;
+    std::optional<double> periodicAdvertisingIntervalMs     SWIFT_PRIVATE;
 
   public:
     BLEDevice() = default;
-    explicit BLEDevice(std::string id, std::optional<std::string> name, std::optional<std::string> localName, std::optional<double> rssi, std::optional<AdvertisingDataTypes> advertisingData, std::optional<std::vector<std::string>> serviceUUIDs, std::optional<std::vector<ServiceDataEntry>> serviceData, std::optional<std::string> manufacturerData, std::optional<double> manufacturerCompanyId, std::optional<std::vector<ManufacturerDataEntry>> manufacturerDataEntries, std::optional<double> txPowerLevel, std::optional<bool> isConnectable): id(id), name(name), localName(localName), rssi(rssi), advertisingData(advertisingData), serviceUUIDs(serviceUUIDs), serviceData(serviceData), manufacturerData(manufacturerData), manufacturerCompanyId(manufacturerCompanyId), manufacturerDataEntries(manufacturerDataEntries), txPowerLevel(txPowerLevel), isConnectable(isConnectable) {}
+    explicit BLEDevice(std::string id, std::optional<std::string> name, std::optional<std::string> localName, std::optional<double> rssi, std::optional<AdvertisingDataTypes> advertisingData, std::optional<std::vector<std::string>> serviceUUIDs, std::optional<std::vector<ServiceDataEntry>> serviceData, std::optional<std::string> manufacturerData, std::optional<double> manufacturerCompanyId, std::optional<std::vector<ManufacturerDataEntry>> manufacturerDataEntries, std::optional<double> txPowerLevel, std::optional<bool> isConnectable, std::optional<BluetoothPhy> primaryPhy, std::optional<BluetoothPhy> secondaryPhy, std::optional<double> advertisingSid, std::optional<double> periodicAdvertisingIntervalMs): id(id), name(name), localName(localName), rssi(rssi), advertisingData(advertisingData), serviceUUIDs(serviceUUIDs), serviceData(serviceData), manufacturerData(manufacturerData), manufacturerCompanyId(manufacturerCompanyId), manufacturerDataEntries(manufacturerDataEntries), txPowerLevel(txPowerLevel), isConnectable(isConnectable), primaryPhy(primaryPhy), secondaryPhy(secondaryPhy), advertisingSid(advertisingSid), periodicAdvertisingIntervalMs(periodicAdvertisingIntervalMs) {}
 
   public:
     friend bool operator==(const BLEDevice& lhs, const BLEDevice& rhs) = default;
@@ -91,7 +98,11 @@ namespace margelo::nitro {
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "manufacturerCompanyId"))),
         JSIConverter<std::optional<std::vector<margelo::nitro::munimbluetooth::ManufacturerDataEntry>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "manufacturerDataEntries"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "txPowerLevel"))),
-        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "isConnectable")))
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "isConnectable"))),
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "primaryPhy"))),
+        JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "secondaryPhy"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "advertisingSid"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "periodicAdvertisingIntervalMs")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimbluetooth::BLEDevice& arg) {
@@ -108,6 +119,10 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "manufacturerDataEntries"), JSIConverter<std::optional<std::vector<margelo::nitro::munimbluetooth::ManufacturerDataEntry>>>::toJSI(runtime, arg.manufacturerDataEntries));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "txPowerLevel"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.txPowerLevel));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "isConnectable"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.isConnectable));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "primaryPhy"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::toJSI(runtime, arg.primaryPhy));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "secondaryPhy"), JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::toJSI(runtime, arg.secondaryPhy));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "advertisingSid"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.advertisingSid));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "periodicAdvertisingIntervalMs"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.periodicAdvertisingIntervalMs));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -130,6 +145,10 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<std::vector<margelo::nitro::munimbluetooth::ManufacturerDataEntry>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "manufacturerDataEntries")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "txPowerLevel")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "isConnectable")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "primaryPhy")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimbluetooth::BluetoothPhy>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "secondaryPhy")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "advertisingSid")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "periodicAdvertisingIntervalMs")))) return false;
       return true;
     }
   };

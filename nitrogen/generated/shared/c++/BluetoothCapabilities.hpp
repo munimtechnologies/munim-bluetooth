@@ -53,13 +53,17 @@ namespace margelo::nitro::munimbluetooth {
     bool supportsBackgroundBle     SWIFT_PRIVATE;
     bool supportsMultipeerConnectivity     SWIFT_PRIVATE;
     bool supportsChannelSounding     SWIFT_PRIVATE;
+    bool supportsRssiRanging     SWIFT_PRIVATE;
+    bool supportsExtendedScan     SWIFT_PRIVATE;
+    bool supportsPeriodicAdvertising     SWIFT_PRIVATE;
+    bool supportsDevicePresence     SWIFT_PRIVATE;
     bool supportsLeHighDataThroughputPhy     SWIFT_PRIVATE;
     bool supportsConnectionSubrating     SWIFT_PRIVATE;
     bool supportsDevicePicker     SWIFT_PRIVATE;
 
   public:
     BluetoothCapabilities() = default;
-    explicit BluetoothCapabilities(std::string platform, bool supportsBleCentral, bool supportsBlePeripheral, bool supportsDescriptors, bool supportsIncludedServices, bool supportsMtu, bool supportsPhy, bool supportsBonding, bool supportsExtendedAdvertising, bool supportsL2cap, bool supportsClassicBluetooth, bool supportsBackgroundBle, bool supportsMultipeerConnectivity, bool supportsChannelSounding, bool supportsLeHighDataThroughputPhy, bool supportsConnectionSubrating, bool supportsDevicePicker): platform(platform), supportsBleCentral(supportsBleCentral), supportsBlePeripheral(supportsBlePeripheral), supportsDescriptors(supportsDescriptors), supportsIncludedServices(supportsIncludedServices), supportsMtu(supportsMtu), supportsPhy(supportsPhy), supportsBonding(supportsBonding), supportsExtendedAdvertising(supportsExtendedAdvertising), supportsL2cap(supportsL2cap), supportsClassicBluetooth(supportsClassicBluetooth), supportsBackgroundBle(supportsBackgroundBle), supportsMultipeerConnectivity(supportsMultipeerConnectivity), supportsChannelSounding(supportsChannelSounding), supportsLeHighDataThroughputPhy(supportsLeHighDataThroughputPhy), supportsConnectionSubrating(supportsConnectionSubrating), supportsDevicePicker(supportsDevicePicker) {}
+    explicit BluetoothCapabilities(std::string platform, bool supportsBleCentral, bool supportsBlePeripheral, bool supportsDescriptors, bool supportsIncludedServices, bool supportsMtu, bool supportsPhy, bool supportsBonding, bool supportsExtendedAdvertising, bool supportsL2cap, bool supportsClassicBluetooth, bool supportsBackgroundBle, bool supportsMultipeerConnectivity, bool supportsChannelSounding, bool supportsRssiRanging, bool supportsExtendedScan, bool supportsPeriodicAdvertising, bool supportsDevicePresence, bool supportsLeHighDataThroughputPhy, bool supportsConnectionSubrating, bool supportsDevicePicker): platform(platform), supportsBleCentral(supportsBleCentral), supportsBlePeripheral(supportsBlePeripheral), supportsDescriptors(supportsDescriptors), supportsIncludedServices(supportsIncludedServices), supportsMtu(supportsMtu), supportsPhy(supportsPhy), supportsBonding(supportsBonding), supportsExtendedAdvertising(supportsExtendedAdvertising), supportsL2cap(supportsL2cap), supportsClassicBluetooth(supportsClassicBluetooth), supportsBackgroundBle(supportsBackgroundBle), supportsMultipeerConnectivity(supportsMultipeerConnectivity), supportsChannelSounding(supportsChannelSounding), supportsRssiRanging(supportsRssiRanging), supportsExtendedScan(supportsExtendedScan), supportsPeriodicAdvertising(supportsPeriodicAdvertising), supportsDevicePresence(supportsDevicePresence), supportsLeHighDataThroughputPhy(supportsLeHighDataThroughputPhy), supportsConnectionSubrating(supportsConnectionSubrating), supportsDevicePicker(supportsDevicePicker) {}
 
   public:
     friend bool operator==(const BluetoothCapabilities& lhs, const BluetoothCapabilities& rhs) = default;
@@ -89,6 +93,10 @@ namespace margelo::nitro {
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsBackgroundBle"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsMultipeerConnectivity"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsChannelSounding"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsRssiRanging"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsExtendedScan"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsPeriodicAdvertising"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsDevicePresence"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsLeHighDataThroughputPhy"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsConnectionSubrating"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsDevicePicker")))
@@ -110,6 +118,10 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsBackgroundBle"), JSIConverter<bool>::toJSI(runtime, arg.supportsBackgroundBle));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsMultipeerConnectivity"), JSIConverter<bool>::toJSI(runtime, arg.supportsMultipeerConnectivity));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsChannelSounding"), JSIConverter<bool>::toJSI(runtime, arg.supportsChannelSounding));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsRssiRanging"), JSIConverter<bool>::toJSI(runtime, arg.supportsRssiRanging));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsExtendedScan"), JSIConverter<bool>::toJSI(runtime, arg.supportsExtendedScan));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsPeriodicAdvertising"), JSIConverter<bool>::toJSI(runtime, arg.supportsPeriodicAdvertising));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsDevicePresence"), JSIConverter<bool>::toJSI(runtime, arg.supportsDevicePresence));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsLeHighDataThroughputPhy"), JSIConverter<bool>::toJSI(runtime, arg.supportsLeHighDataThroughputPhy));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsConnectionSubrating"), JSIConverter<bool>::toJSI(runtime, arg.supportsConnectionSubrating));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "supportsDevicePicker"), JSIConverter<bool>::toJSI(runtime, arg.supportsDevicePicker));
@@ -137,6 +149,10 @@ namespace margelo::nitro {
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsBackgroundBle")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsMultipeerConnectivity")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsChannelSounding")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsRssiRanging")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsExtendedScan")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsPeriodicAdvertising")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsDevicePresence")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsLeHighDataThroughputPhy")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsConnectionSubrating")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "supportsDevicePicker")))) return false;

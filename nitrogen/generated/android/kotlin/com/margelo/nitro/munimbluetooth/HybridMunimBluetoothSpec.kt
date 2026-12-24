@@ -189,6 +189,22 @@ abstract class HybridMunimBluetoothSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun updateExtendedAdvertising(advertisingId: String, update: ExtendedAdvertisingUpdate): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun setExtendedAdvertisingEnabled(advertisingId: String, enabled: Boolean, durationMs: Double, maxEvents: Double): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun setExtendedAdvertisingParameters(advertisingId: String, options: ExtendedAdvertisingOptions): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun setPeriodicAdvertisingEnabled(advertisingId: String, enabled: Boolean): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
   abstract fun publishL2CAPChannel(encryptionRequired: Boolean?): Promise<L2CAPChannel>
   
   @DoNotStrip
@@ -289,6 +305,54 @@ abstract class HybridMunimBluetoothSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun getRangingCapabilities(): Promise<RangingCapabilities>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun startRangingSession(deviceId: String, options: RangingOptions): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun stopRangingSession(deviceId: String): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getLinkStatus(deviceId: String, transport: LinkTransport): Promise<LinkStatus>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun cancelBond(deviceId: String): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun disconnectAcl(deviceId: String, transport: AclTransport): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getAppearance(deviceId: String): Promise<Double>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun startSystemConnectionEvents(options: SystemConnectionEventOptions): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun stopSystemConnectionEvents(): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getAncsAuthorization(deviceId: String): Promise<Boolean>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getMaximumUpdateValueLength(centralId: String): Promise<Double>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun setDesiredConnectionLatency(centralId: String, latency: ConnectionLatency): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
   abstract fun readCharacteristicBytes(deviceId: String, serviceUUID: String, characteristicUUID: String): Promise<ArrayBuffer>
   
   @DoNotStrip
@@ -344,6 +408,18 @@ abstract class HybridMunimBluetoothSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun removeAssociatedDevice(associationId: String): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun renameAssociatedDevice(associationId: String): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun startObservingDevicePresence(associationId: String): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun stopObservingDevicePresence(associationId: String): Promise<Unit>
   
   @DoNotStrip
   @Keep

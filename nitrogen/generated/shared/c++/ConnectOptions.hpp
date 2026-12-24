@@ -46,10 +46,15 @@ namespace margelo::nitro::munimbluetooth {
     std::optional<bool> notifyOnNotification     SWIFT_PRIVATE;
     std::optional<bool> requiresANCS     SWIFT_PRIVATE;
     std::optional<bool> enableTransportBridging     SWIFT_PRIVATE;
+    std::optional<double> startDelayMs     SWIFT_PRIVATE;
+    std::optional<double> rssiThresholdDbm     SWIFT_PRIVATE;
+    std::optional<double> pathlossThresholdDb     SWIFT_PRIVATE;
+    std::optional<bool> automaticMtu     SWIFT_PRIVATE;
+    std::optional<bool> opportunistic     SWIFT_PRIVATE;
 
   public:
     ConnectOptions() = default;
-    explicit ConnectOptions(std::optional<double> timeoutMs, std::optional<bool> autoConnect, std::optional<bool> notifyOnConnection, std::optional<bool> notifyOnDisconnection, std::optional<bool> notifyOnNotification, std::optional<bool> requiresANCS, std::optional<bool> enableTransportBridging): timeoutMs(timeoutMs), autoConnect(autoConnect), notifyOnConnection(notifyOnConnection), notifyOnDisconnection(notifyOnDisconnection), notifyOnNotification(notifyOnNotification), requiresANCS(requiresANCS), enableTransportBridging(enableTransportBridging) {}
+    explicit ConnectOptions(std::optional<double> timeoutMs, std::optional<bool> autoConnect, std::optional<bool> notifyOnConnection, std::optional<bool> notifyOnDisconnection, std::optional<bool> notifyOnNotification, std::optional<bool> requiresANCS, std::optional<bool> enableTransportBridging, std::optional<double> startDelayMs, std::optional<double> rssiThresholdDbm, std::optional<double> pathlossThresholdDb, std::optional<bool> automaticMtu, std::optional<bool> opportunistic): timeoutMs(timeoutMs), autoConnect(autoConnect), notifyOnConnection(notifyOnConnection), notifyOnDisconnection(notifyOnDisconnection), notifyOnNotification(notifyOnNotification), requiresANCS(requiresANCS), enableTransportBridging(enableTransportBridging), startDelayMs(startDelayMs), rssiThresholdDbm(rssiThresholdDbm), pathlossThresholdDb(pathlossThresholdDb), automaticMtu(automaticMtu), opportunistic(opportunistic) {}
 
   public:
     friend bool operator==(const ConnectOptions& lhs, const ConnectOptions& rhs) = default;
@@ -71,7 +76,12 @@ namespace margelo::nitro {
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "notifyOnDisconnection"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "notifyOnNotification"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "requiresANCS"))),
-        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enableTransportBridging")))
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enableTransportBridging"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startDelayMs"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "rssiThresholdDbm"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pathlossThresholdDb"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "automaticMtu"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "opportunistic")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimbluetooth::ConnectOptions& arg) {
@@ -83,6 +93,11 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "notifyOnNotification"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.notifyOnNotification));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "requiresANCS"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.requiresANCS));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "enableTransportBridging"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.enableTransportBridging));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "startDelayMs"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.startDelayMs));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "rssiThresholdDbm"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.rssiThresholdDbm));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "pathlossThresholdDb"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.pathlossThresholdDb));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "automaticMtu"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.automaticMtu));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "opportunistic"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.opportunistic));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -100,6 +115,11 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "notifyOnNotification")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "requiresANCS")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enableTransportBridging")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startDelayMs")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "rssiThresholdDbm")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pathlossThresholdDb")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "automaticMtu")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "opportunistic")))) return false;
       return true;
     }
   };

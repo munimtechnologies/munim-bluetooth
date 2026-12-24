@@ -18,7 +18,7 @@ public extension ExtendedAdvertisingOptions {
   /**
    * Create a new instance of `ExtendedAdvertisingOptions`.
    */
-  init(serviceUUIDs: [String]?, localName: String?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: [ManufacturerDataEntry]?, advertisingData: AdvertisingDataTypes?, connectable: Bool?, scannable: Bool?, legacyMode: Bool?, anonymous: Bool?, includeTxPower: Bool?, interval: Double?, txPowerLevel: Double?, maxTxPower: Bool?, primaryPhy: BluetoothPhy?, secondaryPhy: BluetoothPhy?) {
+  init(serviceUUIDs: [String]?, localName: String?, manufacturerData: String?, manufacturerCompanyId: Double?, manufacturerDataEntries: [ManufacturerDataEntry]?, advertisingData: AdvertisingDataTypes?, connectable: Bool?, scannable: Bool?, legacyMode: Bool?, anonymous: Bool?, includeTxPower: Bool?, interval: Double?, txPowerLevel: Double?, maxTxPower: Bool?, primaryPhy: BluetoothPhy?, secondaryPhy: BluetoothPhy?, discoverable: Bool?, scanResponseData: AdvertisingDataTypes?, durationMs: Double?, maxEvents: Double?, periodic: PeriodicAdvertisingOptions?) {
     self.init({ () -> bridge.std__optional_std__vector_std__string__ in
       if let __unwrappedValue = serviceUUIDs {
         return bridge.create_std__optional_std__vector_std__string__({ () -> bridge.std__vector_std__string_ in
@@ -124,6 +124,36 @@ public extension ExtendedAdvertisingOptions {
     }(), { () -> bridge.std__optional_BluetoothPhy_ in
       if let __unwrappedValue = secondaryPhy {
         return bridge.create_std__optional_BluetoothPhy_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = discoverable {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_AdvertisingDataTypes_ in
+      if let __unwrappedValue = scanResponseData {
+        return bridge.create_std__optional_AdvertisingDataTypes_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = durationMs {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = maxEvents {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_PeriodicAdvertisingOptions_ in
+      if let __unwrappedValue = periodic {
+        return bridge.create_std__optional_PeriodicAdvertisingOptions_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -299,5 +329,51 @@ public extension ExtendedAdvertisingOptions {
   @inline(__always)
   var secondaryPhy: BluetoothPhy? {
     return (bridge.has_value_std__optional_BluetoothPhy_(self.__secondaryPhy) ? bridge.get_std__optional_BluetoothPhy_(self.__secondaryPhy) : nil)
+  }
+  
+  @inline(__always)
+  var discoverable: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__discoverable) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__discoverable)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var scanResponseData: AdvertisingDataTypes? {
+    return (bridge.has_value_std__optional_AdvertisingDataTypes_(self.__scanResponseData) ? bridge.get_std__optional_AdvertisingDataTypes_(self.__scanResponseData) : nil)
+  }
+  
+  @inline(__always)
+  var durationMs: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__durationMs) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__durationMs)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var maxEvents: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__maxEvents) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__maxEvents)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var periodic: PeriodicAdvertisingOptions? {
+    return (bridge.has_value_std__optional_PeriodicAdvertisingOptions_(self.__periodic) ? bridge.get_std__optional_PeriodicAdvertisingOptions_(self.__periodic) : nil)
   }
 }

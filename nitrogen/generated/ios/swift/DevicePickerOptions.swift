@@ -18,7 +18,7 @@ public extension DevicePickerOptions {
   /**
    * Create a new instance of `DevicePickerOptions`.
    */
-  init(filters: [DevicePickerFilter], displayName: String?, singleDevice: Bool?) {
+  init(filters: [DevicePickerFilter], displayName: String?, singleDevice: Bool?, discoveryTimeout: DevicePickerTimeout?, nearbyOnly: Bool?, allowRename: Bool?, finishSetupInApp: Bool?) {
     self.init({ () -> bridge.std__vector_DevicePickerFilter_ in
       var __vector = bridge.create_std__vector_DevicePickerFilter_(filters.count)
       for __item in filters {
@@ -33,6 +33,30 @@ public extension DevicePickerOptions {
       }
     }(), { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = singleDevice {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_DevicePickerTimeout_ in
+      if let __unwrappedValue = discoveryTimeout {
+        return bridge.create_std__optional_DevicePickerTimeout_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = nearbyOnly {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = allowRename {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = finishSetupInApp {
         return bridge.create_std__optional_bool_(__unwrappedValue)
       } else {
         return .init()
@@ -62,6 +86,47 @@ public extension DevicePickerOptions {
     return { () -> Bool? in
       if bridge.has_value_std__optional_bool_(self.__singleDevice) {
         let __unwrapped = bridge.get_std__optional_bool_(self.__singleDevice)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var discoveryTimeout: DevicePickerTimeout? {
+    return (bridge.has_value_std__optional_DevicePickerTimeout_(self.__discoveryTimeout) ? bridge.get_std__optional_DevicePickerTimeout_(self.__discoveryTimeout) : nil)
+  }
+  
+  @inline(__always)
+  var nearbyOnly: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__nearbyOnly) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__nearbyOnly)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var allowRename: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__allowRename) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__allowRename)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var finishSetupInApp: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__finishSetupInApp) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__finishSetupInApp)
         return __unwrapped
       } else {
         return nil

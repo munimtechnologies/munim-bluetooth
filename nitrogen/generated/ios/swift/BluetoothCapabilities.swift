@@ -18,8 +18,8 @@ public extension BluetoothCapabilities {
   /**
    * Create a new instance of `BluetoothCapabilities`.
    */
-  init(platform: String, supportsBleCentral: Bool, supportsBlePeripheral: Bool, supportsDescriptors: Bool, supportsIncludedServices: Bool, supportsMtu: Bool, supportsPhy: Bool, supportsBonding: Bool, supportsExtendedAdvertising: Bool, supportsL2cap: Bool, supportsClassicBluetooth: Bool, supportsBackgroundBle: Bool, supportsMultipeerConnectivity: Bool, supportsChannelSounding: Bool, supportsLeHighDataThroughputPhy: Bool, supportsConnectionSubrating: Bool, supportsDevicePicker: Bool) {
-    self.init(std.string(platform), supportsBleCentral, supportsBlePeripheral, supportsDescriptors, supportsIncludedServices, supportsMtu, supportsPhy, supportsBonding, supportsExtendedAdvertising, supportsL2cap, supportsClassicBluetooth, supportsBackgroundBle, supportsMultipeerConnectivity, supportsChannelSounding, supportsLeHighDataThroughputPhy, supportsConnectionSubrating, supportsDevicePicker)
+  init(platform: String, supportsBleCentral: Bool, supportsBlePeripheral: Bool, supportsDescriptors: Bool, supportsIncludedServices: Bool, supportsMtu: Bool, supportsPhy: Bool, supportsBonding: Bool, supportsExtendedAdvertising: Bool, supportsL2cap: Bool, supportsClassicBluetooth: Bool, supportsBackgroundBle: Bool, supportsMultipeerConnectivity: Bool, supportsChannelSounding: Bool, supportsRssiRanging: Bool, supportsExtendedScan: Bool, supportsPeriodicAdvertising: Bool, supportsDevicePresence: Bool, supportsLeHighDataThroughputPhy: Bool, supportsConnectionSubrating: Bool, supportsDevicePicker: Bool) {
+    self.init(std.string(platform), supportsBleCentral, supportsBlePeripheral, supportsDescriptors, supportsIncludedServices, supportsMtu, supportsPhy, supportsBonding, supportsExtendedAdvertising, supportsL2cap, supportsClassicBluetooth, supportsBackgroundBle, supportsMultipeerConnectivity, supportsChannelSounding, supportsRssiRanging, supportsExtendedScan, supportsPeriodicAdvertising, supportsDevicePresence, supportsLeHighDataThroughputPhy, supportsConnectionSubrating, supportsDevicePicker)
   }
 
   @inline(__always)
@@ -90,6 +90,26 @@ public extension BluetoothCapabilities {
   @inline(__always)
   var supportsChannelSounding: Bool {
     return self.__supportsChannelSounding
+  }
+  
+  @inline(__always)
+  var supportsRssiRanging: Bool {
+    return self.__supportsRssiRanging
+  }
+  
+  @inline(__always)
+  var supportsExtendedScan: Bool {
+    return self.__supportsExtendedScan
+  }
+  
+  @inline(__always)
+  var supportsPeriodicAdvertising: Bool {
+    return self.__supportsPeriodicAdvertising
+  }
+  
+  @inline(__always)
+  var supportsDevicePresence: Bool {
+    return self.__supportsDevicePresence
   }
   
   @inline(__always)

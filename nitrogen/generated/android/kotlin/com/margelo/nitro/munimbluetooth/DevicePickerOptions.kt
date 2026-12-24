@@ -26,7 +26,19 @@ data class DevicePickerOptions(
   val displayName: String?,
   @DoNotStrip
   @Keep
-  val singleDevice: Boolean?
+  val singleDevice: Boolean?,
+  @DoNotStrip
+  @Keep
+  val discoveryTimeout: DevicePickerTimeout?,
+  @DoNotStrip
+  @Keep
+  val nearbyOnly: Boolean?,
+  @DoNotStrip
+  @Keep
+  val allowRename: Boolean?,
+  @DoNotStrip
+  @Keep
+  val finishSetupInApp: Boolean?
 ) {
   /* primary constructor */
 
@@ -36,13 +48,21 @@ data class DevicePickerOptions(
     return Objects.deepEquals(this.filters, other.filters)
       && Objects.deepEquals(this.displayName, other.displayName)
       && Objects.deepEquals(this.singleDevice, other.singleDevice)
+      && Objects.deepEquals(this.discoveryTimeout, other.discoveryTimeout)
+      && Objects.deepEquals(this.nearbyOnly, other.nearbyOnly)
+      && Objects.deepEquals(this.allowRename, other.allowRename)
+      && Objects.deepEquals(this.finishSetupInApp, other.finishSetupInApp)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       filters,
       displayName,
-      singleDevice
+      singleDevice,
+      discoveryTimeout,
+      nearbyOnly,
+      allowRename,
+      finishSetupInApp
     ).contentDeepHashCode()
   }
 
@@ -54,8 +74,8 @@ data class DevicePickerOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(filters: Array<DevicePickerFilter>, displayName: String?, singleDevice: Boolean?): DevicePickerOptions {
-      return DevicePickerOptions(filters, displayName, singleDevice)
+    private fun fromCpp(filters: Array<DevicePickerFilter>, displayName: String?, singleDevice: Boolean?, discoveryTimeout: DevicePickerTimeout?, nearbyOnly: Boolean?, allowRename: Boolean?, finishSetupInApp: Boolean?): DevicePickerOptions {
+      return DevicePickerOptions(filters, displayName, singleDevice, discoveryTimeout, nearbyOnly, allowRename, finishSetupInApp)
     }
   }
 }

@@ -48,6 +48,23 @@ import type {
   DevicePickerOptions,
   AssociatedDevice,
   WriteType,
+  DevicePickerTimeout,
+  ScanType,
+  LinkTransport,
+  AclTransport,
+  LinkStatus,
+  RangingTechnology,
+  RangingRole,
+  RangingUpdateRate,
+  RangingEnvironment,
+  RangingSight,
+  RangingAvailability,
+  RangingOptions,
+  RangingCapabilities,
+  ConnectionLatency,
+  SystemConnectionEventOptions,
+  PeriodicAdvertisingOptions,
+  ExtendedAdvertisingUpdate,
 } from './specs/munim-bluetooth.nitro'
 import {
   BatchedListenerHub,
@@ -66,13 +83,39 @@ import {
 export { bytesToHex, hexToBytes, toArrayBuffer }
 export type { BytesLike } from './bytes'
 
-/** Bluetooth Channel Sounding role. iOS 27 offers only `initiator`. */
+export { BluetoothDeviceClass } from './deviceClass'
+export type { BluetoothDeviceClassName } from './deviceClass'
+
+/**
+ * Role startChannelSoundingSession() takes. Android can also be the responder
+ * through startRangingSession().
+ */
 export type ChannelSoundingRole = 'initiator'
 
 export interface ChannelSoundingOptions {
   /** Defaults to `initiator`, the only role iOS 27 supports. */
   role?: ChannelSoundingRole
 }
+
+/** How sure Android is about a measured distance. */
+export type RangingConfidence = 'low' | 'medium' | 'high'
+
+/** Why a ranging session ended. iOS reports `stopped` or `unknown`. */
+export type RangingStopReason =
+  | 'stopped'
+  | 'remoteRequest'
+  | 'unsupported'
+  | 'systemPolicy'
+  | 'noPeersFound'
+  | 'unknown'
+
+/** What happened to a device watched by startObservingDevicePresence(). */
+export type DevicePresenceEventName =
+  | 'appeared'
+  | 'disappeared'
+  | 'connected'
+  | 'disconnected'
+  | 'associationRemoved'
 
 /** Why Android dropped a bond (API 36.1+ EXTRA_BOND_LOSS_REASON). */
 export type BondLossReason =
@@ -101,7 +144,11 @@ export type ReportedSubrateMode =
 
 /** Android Bluetooth Class of Device metadata reported during Classic discovery. */
 export interface ClassicBluetoothClass {
-  /** Raw major and minor device class bits from BluetoothClass.getDeviceClass(). */
+  /**
+   * Raw major and minor device class bits from BluetoothClass.getDeviceClass().
+   * Compare with BluetoothDeviceClass, for example
+   * `BluetoothDeviceClass.AUDIO_VIDEO_HEARING_AID`.
+   */
   deviceClass: number
   /** Raw major device class bits from BluetoothClass.getMajorDeviceClass(). */
   majorDeviceClass: number
@@ -255,7 +302,7 @@ export type BluetoothEventMap = {
     status: number
   }
   /**
-   * iOS 27+: one Channel Sounding procedure finished. `distance` is in
+   * iOS 27+, Android 16+: one Channel Sounding procedure finished. `distance` is in
    * metres; `error` is set (and `distance` absent) when the procedure failed.
    */
   channelSoundingResults: {
@@ -264,11 +311,100 @@ export type BluetoothEventMap = {
     error?: string
     errorCode?: number
   }
-  /** iOS 27+: a Channel Sounding session ended (cancelled or failed). */
+  /**
+   * iOS 27+, Android 16+: a Channel Sounding session ended (cancelled or
+   * failed).
+   */
   channelSoundingCompleted: {
     deviceId: string
     error?: string
     errorCode?: number
+  }
+  /** A ranging session started measuring. */
+  rangingStarted: { deviceId: string; technology: RangingTechnology }
+  /** One ranging measurement; distances are in metres. */
+  rangingResults: {
+    deviceId: string
+    technology: RangingTechnology
+    distance?: number
+    /** Android 16+. */
+    confidence?: RangingConfidence
+    /** Android 16 QPR2+ (API 36.1): standard deviation of `distance`. */
+    standardDeviation?: number
+    /** Android: dBm. For Channel Sounding, as measured by the other device. */
+    rssi?: number
+    /** Android 17+ (API 37): multipath delay spread in metres. */
+    delaySpread?: number
+    /** Android 17+ (API 37): TX power of the other device in dBm. */
+    remoteTxPower?: number
+    /** iOS: the measurement failed. */
+    error?: string
+    errorCode?: number
+  }
+  /** A ranging session ended. */
+  rangingStopped: {
+    deviceId: string
+    technology: RangingTechnology
+    reason: RangingStopReason
+    error?: string
+    errorCode?: number
+  }
+  /**
+   * Android 17 QPR2+ (API 37.2): the parameters of an LE connection changed.
+   * `role` is this device's role: `central` for connect(), `peripheral` for a
+   * central connected to the local GATT server.
+   */
+  connectionParametersChanged: {
+    deviceId: string
+    role: 'central' | 'peripheral'
+    intervalMs: number
+    /** Connection events the peripheral may skip. */
+    latency: number
+    supervisionTimeoutMs: number
+    /** GATT status; 0 means success. */
+    status: number
+  }
+  /** Android 17 QPR2+ (API 37.2): GAP appearance of a bonded device changed. */
+  appearanceChanged: { deviceId: string; appearance: number }
+  /** The remote device reported a new name. */
+  deviceNameChanged: { deviceId: string; name: string }
+  /**
+   * A device connected to or disconnected from the phone through any app,
+   * after startSystemConnectionEvents().
+   */
+  systemConnectionChanged: {
+    deviceId: string
+    name?: string
+    connected: boolean
+    /** Android 13+. */
+    transport?: LinkTransport
+  }
+  /** iOS: the user changed the notification access of an accessory. */
+  ancsAuthorizationChanged: { deviceId: string; authorized: boolean }
+  /**
+   * Android 8+: an advertising set was paused or resumed, or ended by itself
+   * after `durationMs` / `maxEvents`.
+   */
+  extendedAdvertisingStateChanged: {
+    advertisingId: string
+    enabled: boolean
+    status: number
+  }
+  /**
+   * Android 12+: a device watched by startObservingDevicePresence() came or
+   * went. Events from before JS listened are delivered to the first listener.
+   */
+  devicePresenceChanged: {
+    associationId: string
+    deviceId?: string
+    event: DevicePresenceEventName
+  }
+  /**
+   * iOS 18+: AccessorySetupKit added, removed or changed an accessory. Starts
+   * after the first showDevicePicker() or getAssociatedDevices() call.
+   */
+  associatedDevicesChanged: AssociatedDevice & {
+    change: 'added' | 'removed' | 'changed'
   }
   mtuChanged: { deviceId: string; mtu: number; status?: number }
   phyChanged: {
@@ -324,7 +460,12 @@ export type BluetoothEventMap = {
   }
 }
 
-export type AndroidBluetoothPermission = 'scan' | 'connect' | 'advertise'
+/** `ranging` is the Android 16+ RANGING permission; declare it to use it. */
+export type AndroidBluetoothPermission =
+  | 'scan'
+  | 'connect'
+  | 'advertise'
+  | 'ranging'
 
 export type BluetoothEventName = keyof BluetoothEventMap
 
@@ -359,6 +500,8 @@ const listenerCounter = new EventListenerCounter(
     'onDeviceFound',
     'scanResult',
     'characteristicValueChanged',
+    // Not high-rate: native code holds these back until someone listens.
+    'devicePresenceChanged',
   ]),
   (eventName, count) => MunimBluetooth.setEventListenerCount(eventName, count)
 )
@@ -826,6 +969,109 @@ export function stopChannelSoundingSession(deviceId: string): Promise<void> {
   return MunimBluetooth.stopChannelSoundingSession(deviceId)
 }
 
+/** Whether each ranging technology can be used right now. */
+export function getRangingCapabilities(): Promise<RangingCapabilities> {
+  return MunimBluetooth.getRangingCapabilities()
+}
+
+/**
+ * Measure the distance to a device with Bluetooth Channel Sounding (iOS 27+,
+ * Android 16+) or RSSI (Android 16+). Android needs the RANGING permission:
+ * requestBluetoothPermission(['ranging']).
+ *
+ * @returns Promise resolving once the session is open. `rangingResults` events
+ * follow until stopRangingSession() or a `rangingStopped` event.
+ */
+export function startRangingSession(
+  deviceId: string,
+  options?: RangingOptions
+): Promise<void> {
+  return MunimBluetooth.startRangingSession(deviceId, options ?? {})
+}
+
+/** End the ranging session with a device. */
+export function stopRangingSession(deviceId: string): Promise<void> {
+  return MunimBluetooth.stopRangingSession(deviceId)
+}
+
+/**
+ * Encryption and bond details of the link to a device. Android 16 QPR2+
+ * (API 36.1).
+ */
+export function getLinkStatus(
+  deviceId: string,
+  transport: LinkTransport = 'le'
+): Promise<LinkStatus> {
+  return MunimBluetooth.getLinkStatus(deviceId, transport)
+}
+
+/** Cancel a bonding attempt started with createBond(). Android 17+. */
+export function cancelBond(deviceId: string): Promise<void> {
+  return MunimBluetooth.cancelBond(deviceId)
+}
+
+/**
+ * Drop the physical link to a device, including connections of other apps.
+ * Android 17 QPR2+ (API 37.2), only for devices associated through
+ * showDevicePicker().
+ */
+export function disconnectAcl(
+  deviceId: string,
+  transport: AclTransport = 'auto'
+): Promise<void> {
+  return MunimBluetooth.disconnectAcl(deviceId, transport)
+}
+
+/**
+ * GAP appearance value the system cached for a device, 0 when unknown.
+ * Android 17 QPR2+ (API 37.2).
+ */
+export function getAppearance(deviceId: string): Promise<number> {
+  return MunimBluetooth.getAppearance(deviceId)
+}
+
+/**
+ * Report devices connecting to or disconnecting from the phone through any
+ * app, as `systemConnectionChanged` events. iOS needs serviceUUIDs or
+ * deviceIds.
+ */
+export function startSystemConnectionEvents(
+  options?: SystemConnectionEventOptions
+): Promise<void> {
+  return MunimBluetooth.startSystemConnectionEvents(options ?? {})
+}
+
+/** Stop `systemConnectionChanged` events. */
+export function stopSystemConnectionEvents(): void {
+  return MunimBluetooth.stopSystemConnectionEvents()
+}
+
+/** iOS: whether the user lets this accessory read notifications (ANCS). */
+export function getAncsAuthorization(deviceId: string): Promise<boolean> {
+  return MunimBluetooth.getAncsAuthorization(deviceId)
+}
+
+/**
+ * Peripheral role: longest value, in bytes, that one notification to this
+ * central can carry.
+ */
+export function getMaximumUpdateValueLength(
+  centralId: string
+): Promise<number> {
+  return MunimBluetooth.getMaximumUpdateValueLength(centralId)
+}
+
+/**
+ * Peripheral role, iOS: ask for a connection latency with a subscribed
+ * central.
+ */
+export function setDesiredConnectionLatency(
+  centralId: string,
+  latency: ConnectionLatency
+): Promise<void> {
+  return MunimBluetooth.setDesiredConnectionLatency(centralId, latency)
+}
+
 /**
  * Start BLE extended advertising where supported.
  */
@@ -840,6 +1086,57 @@ export function startExtendedAdvertising(
  */
 export function stopExtendedAdvertising(advertisingId: string): void {
   return MunimBluetooth.stopExtendedAdvertising(advertisingId)
+}
+
+/**
+ * Replace payloads of a running advertising set without restarting it.
+ * Payloads left out stay as they are. Android 8+.
+ */
+export function updateExtendedAdvertising(
+  advertisingId: string,
+  update: ExtendedAdvertisingUpdate
+): Promise<void> {
+  return MunimBluetooth.updateExtendedAdvertising(advertisingId, update)
+}
+
+/**
+ * Pause or resume an advertising set. Android 8+.
+ *
+ * @param limits - When resuming: stop again after a time or a number of events.
+ */
+export function setExtendedAdvertisingEnabled(
+  advertisingId: string,
+  enabled: boolean,
+  limits?: { durationMs?: number; maxEvents?: number }
+): Promise<void> {
+  return MunimBluetooth.setExtendedAdvertisingEnabled(
+    advertisingId,
+    enabled,
+    limits?.durationMs ?? 0,
+    limits?.maxEvents ?? 0
+  )
+}
+
+/**
+ * Change PHY, interval, TX power and the other parameters of a paused
+ * advertising set. Data fields of the options are ignored. Android 8+.
+ */
+export function setExtendedAdvertisingParameters(
+  advertisingId: string,
+  options: ExtendedAdvertisingOptions
+): Promise<void> {
+  return MunimBluetooth.setExtendedAdvertisingParameters(advertisingId, options)
+}
+
+/**
+ * Start or stop the periodic train of a set started with `periodic`.
+ * Android 8+.
+ */
+export function setPeriodicAdvertisingEnabled(
+  advertisingId: string,
+  enabled: boolean
+): Promise<void> {
+  return MunimBluetooth.setPeriodicAdvertisingEnabled(advertisingId, enabled)
 }
 
 /**
@@ -1241,6 +1538,30 @@ export function removeAssociatedDevice(associationId: string): Promise<void> {
   return MunimBluetooth.removeAssociatedDevice(associationId)
 }
 
+/** iOS 18+: show the system sheet that renames an accessory. */
+export function renameAssociatedDevice(associationId: string): Promise<void> {
+  return MunimBluetooth.renameAssociatedDevice(associationId)
+}
+
+/**
+ * Android 12+: let the system watch for an associated device and report
+ * `devicePresenceChanged`, starting the app process when needed. Requires the
+ * config plugin's `androidDevicePresence` option (or the manifest entries in
+ * the README).
+ */
+export function startObservingDevicePresence(
+  associationId: string
+): Promise<void> {
+  return MunimBluetooth.startObservingDevicePresence(associationId)
+}
+
+/** Stop watching for an associated device. */
+export function stopObservingDevicePresence(
+  associationId: string
+): Promise<void> {
+  return MunimBluetooth.stopObservingDevicePresence(associationId)
+}
+
 // ========== Event Management ==========
 
 /**
@@ -1365,6 +1686,23 @@ export type {
   DevicePickerOptions,
   AssociatedDevice,
   WriteType,
+  DevicePickerTimeout,
+  ScanType,
+  LinkTransport,
+  AclTransport,
+  LinkStatus,
+  RangingTechnology,
+  RangingRole,
+  RangingUpdateRate,
+  RangingEnvironment,
+  RangingSight,
+  RangingAvailability,
+  RangingOptions,
+  RangingCapabilities,
+  ConnectionLatency,
+  SystemConnectionEventOptions,
+  PeriodicAdvertisingOptions,
+  ExtendedAdvertisingUpdate,
 }
 
 // Default export for convenience
@@ -1411,8 +1749,24 @@ export default {
   requestSubrateMode,
   startChannelSoundingSession,
   stopChannelSoundingSession,
+  getRangingCapabilities,
+  startRangingSession,
+  stopRangingSession,
+  getLinkStatus,
+  cancelBond,
+  disconnectAcl,
+  getAppearance,
+  startSystemConnectionEvents,
+  stopSystemConnectionEvents,
+  getAncsAuthorization,
+  getMaximumUpdateValueLength,
+  setDesiredConnectionLatency,
   startExtendedAdvertising,
   stopExtendedAdvertising,
+  updateExtendedAdvertising,
+  setExtendedAdvertisingEnabled,
+  setExtendedAdvertisingParameters,
+  setPeriodicAdvertisingEnabled,
   publishL2CAPChannel,
   unpublishL2CAPChannel,
   openL2CAPChannel,
@@ -1447,6 +1801,9 @@ export default {
   showDevicePicker,
   getAssociatedDevices,
   removeAssociatedDevice,
+  renameAssociatedDevice,
+  startObservingDevicePresence,
+  stopObservingDevicePresence,
   bytesToHex,
   hexToBytes,
   // Events

@@ -19,11 +19,11 @@ import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseData
 import android.bluetooth.le.AdvertiseSettings
-import android.bluetooth.le.AdvertisingSet
 import android.bluetooth.le.AdvertisingSetCallback
 import android.bluetooth.le.AdvertisingSetParameters
 import android.bluetooth.le.BluetoothLeAdvertiser
 import android.bluetooth.le.BluetoothLeScanner
+import android.bluetooth.le.PeriodicAdvertisingParameters
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanRecord
@@ -38,8 +38,10 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.ParcelUuid
 import android.os.SystemClock
+import android.ranging.RangingManager
 import android.util.Log
 import androidx.annotation.Keep
+import androidx.annotation.RequiresApi
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.BaseActivityEventListener
 import com.facebook.react.bridge.UiThreadUtil
@@ -57,6 +59,7 @@ import com.margelo.nitro.munimbluetooth.BLEDevice
 import com.margelo.nitro.munimbluetooth.CharacteristicNotification
 import com.margelo.nitro.munimbluetooth.DevicePickerOptions
 import com.margelo.nitro.munimbluetooth.SystemConnectedDevice
+import com.margelo.nitro.munimbluetooth.AclTransport
 import com.margelo.nitro.munimbluetooth.AdvertisingDataTypes
 import com.margelo.nitro.munimbluetooth.AdvertisingOptions
 import com.margelo.nitro.munimbluetooth.BackgroundSessionOptions
@@ -68,9 +71,11 @@ import com.margelo.nitro.munimbluetooth.BondState
 import com.margelo.nitro.munimbluetooth.BondedDevice
 import com.margelo.nitro.munimbluetooth.CharacteristicValue
 import com.margelo.nitro.munimbluetooth.ConnectOptions
+import com.margelo.nitro.munimbluetooth.ConnectionLatency
 import com.margelo.nitro.munimbluetooth.ConnectionPriority
 import com.margelo.nitro.munimbluetooth.DescriptorValue
 import com.margelo.nitro.munimbluetooth.ExtendedAdvertisingOptions
+import com.margelo.nitro.munimbluetooth.ExtendedAdvertisingUpdate
 import com.margelo.nitro.munimbluetooth.GATTCharacteristic
 import com.margelo.nitro.munimbluetooth.GATTCharacteristicPermission
 import com.margelo.nitro.munimbluetooth.GATTDescriptor
@@ -78,6 +83,8 @@ import com.margelo.nitro.munimbluetooth.GATTQueueDiagnostic
 import com.margelo.nitro.munimbluetooth.GATTService
 import com.margelo.nitro.munimbluetooth.HybridMunimBluetoothSpec
 import com.margelo.nitro.munimbluetooth.L2CAPChannel
+import com.margelo.nitro.munimbluetooth.LinkStatus
+import com.margelo.nitro.munimbluetooth.LinkTransport
 import com.margelo.nitro.munimbluetooth.LocalNetworkPermissionState
 import com.margelo.nitro.munimbluetooth.ManufacturerDataEntry
 import com.margelo.nitro.munimbluetooth.MultipeerPeer
@@ -85,16 +92,24 @@ import com.margelo.nitro.munimbluetooth.MultipeerSessionOptions
 import com.margelo.nitro.munimbluetooth.PeripheralRequestMode
 import com.margelo.nitro.munimbluetooth.PeripheralRequestOptions
 import com.margelo.nitro.munimbluetooth.PeripheralRequestStatus
+import com.margelo.nitro.munimbluetooth.PeriodicAdvertisingOptions
 import com.margelo.nitro.munimbluetooth.PhyStatus
+import com.margelo.nitro.munimbluetooth.RangingAvailability
+import com.margelo.nitro.munimbluetooth.RangingCapabilities
+import com.margelo.nitro.munimbluetooth.RangingOptions
+import com.margelo.nitro.munimbluetooth.RangingTechnology
 import com.margelo.nitro.munimbluetooth.ScanCallbackType
 import com.margelo.nitro.munimbluetooth.ScanMatchMode
 import com.margelo.nitro.munimbluetooth.ScanMode
 import com.margelo.nitro.munimbluetooth.ScanPhy
 import com.margelo.nitro.munimbluetooth.ScanOptions
+import com.margelo.nitro.munimbluetooth.ScanType
 import com.margelo.nitro.munimbluetooth.ServiceDataEntry
 import com.margelo.nitro.munimbluetooth.SubrateMode
+import com.margelo.nitro.munimbluetooth.SystemConnectionEventOptions
 import com.margelo.nitro.munimbluetooth.WriteLengthType
 import com.margelo.nitro.munimbluetooth.WriteType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -174,8 +189,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
 
     private var advertiser: BluetoothLeAdvertiser? = null
     private var advertiseCallback: AdvertiseCallback? = null
-    private val extendedAdvertisingSets = ConcurrentHashMap<String, AdvertisingSet>()
-    private val extendedAdvertisingCallbacks = ConcurrentHashMap<String, AdvertisingSetCallback>()
+    private val extendedAdvertisingSets = ConcurrentHashMap<String, ManagedAdvertisingSet>()
     private var gattServer: BluetoothGattServer? = null
     private var gattServerReady = false
     private var advertiseJob: Job? = null
@@ -214,6 +228,8 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     private val pendingDescriptorWrites = ConcurrentHashMap<String, Promise<Unit>>()
     private val pendingMtuRequests = ConcurrentHashMap<String, Promise<Double>>()
     private val negotiatedMtus = ConcurrentHashMap<String, Int>()
+    /** MTU of each central connected to the local GATT server. */
+    private val serverMtus = ConcurrentHashMap<String, Int>()
     // Devices whose remote GATT database changed (or whose cache was
     // refreshed); gatt.services is stale for them until rediscovered.
     private val devicesNeedingServiceRediscovery = ConcurrentHashMap.newKeySet<String>()
@@ -222,7 +238,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     private val pendingRssiReads = ConcurrentHashMap<String, Promise<Double>>()
     private val pendingConnectionTimeouts = ConcurrentHashMap<String, Job>()
     private val pendingConnectionAttempts = ConcurrentHashMap<String, Int>()
-    private val pendingConnectionAutoConnect = ConcurrentHashMap<String, Boolean>()
+    private val pendingConnectionOptions = ConcurrentHashMap<String, ConnectOptions>()
     private val pendingOperationTimeouts = ConcurrentHashMap<String, Job>()
     private val gattOperationQueues = ConcurrentHashMap<String, ArrayDeque<QueuedGattOperation>>()
     private val activeGattOperations = ConcurrentHashMap<String, QueuedGattOperation>()
@@ -261,6 +277,9 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     private val serverNotificationsInFlight = HashMap<String, PendingServerNotification>()
     private val serverNotificationTimeouts = HashMap<String, Job>()
     private val companionPicker = CompanionDevicePicker(TAG)
+    /** Created on first use; RangingController only loads on API 36+. */
+    private var rangingController: RangingController? = null
+    private var systemConnectionReceiver: BroadcastReceiver? = null
     private var nextPermissionRequestCode = BLUETOOTH_PERMISSION_REQUEST_CODE
 
     init {
@@ -364,6 +383,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
                 "scan" -> listOf(BluetoothPermission.SCAN, BluetoothPermission.CONNECT)
                 "connect" -> listOf(BluetoothPermission.CONNECT)
                 "advertise" -> listOf(BluetoothPermission.ADVERTISE, BluetoothPermission.CONNECT)
+                "ranging" -> listOf(BluetoothPermission.RANGING, BluetoothPermission.CONNECT)
                 else -> throw IllegalArgumentException(
                     "Unsupported Bluetooth permission capability: $capability"
                 )
@@ -462,11 +482,11 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val activeAdvertiser = advertiser ?: bluetoothAdapter?.bluetoothLeAdvertiser
-            extendedAdvertisingCallbacks.values.forEach { callback ->
+            extendedAdvertisingSets.values.forEach { callback ->
+                callback.markStopped()
                 activeAdvertiser?.stopAdvertisingSet(callback)
             }
         }
-        extendedAdvertisingCallbacks.clear()
         extendedAdvertisingSets.clear()
         advertiseCallback = null
         advertiser = null
@@ -873,16 +893,22 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
                 supportsClassicBluetooth = adapter != null,
                 supportsBackgroundBle = true,
                 supportsMultipeerConnectivity = false,
-                supportsChannelSounding = false,
+                supportsChannelSounding = supportsChannelSounding(),
+                supportsRssiRanging = supportsRanging(),
+                supportsExtendedScan = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    adapter?.isLeExtendedAdvertisingSupported == true,
+                supportsPeriodicAdvertising = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    adapter?.isLePeriodicAdvertisingSupported == true,
+                supportsDevicePresence = companionPicker.isPresenceSupported(NitroModules.applicationContext),
                 supportsLeHighDataThroughputPhy = isLeHighDataThroughputPhySupported(adapter),
-                supportsConnectionSubrating = isAtLeastApi36_1(),
+                supportsConnectionSubrating = ApiLevel.isAtLeast36_1(),
                 supportsDevicePicker = companionPicker.isSupported(NitroModules.applicationContext)
             )
         )
     }
 
     private fun isLeHighDataThroughputPhySupported(adapter: BluetoothAdapter?): Boolean {
-        if (Build.VERSION.SDK_INT < API_CINNAMON_BUN || adapter == null) return false
+        if (Build.VERSION.SDK_INT < ApiLevel.CINNAMON_BUN || adapter == null) return false
         return try {
             adapter.isLeHighDataThroughputPhySupported() == BluetoothStatusCodes.FEATURE_SUPPORTED
         } catch (error: SecurityException) {
@@ -939,7 +965,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         discoveredDevices.clear()
         bluetoothLeScanner = scanner
 
-        scanCallback = object : ScanCallback() {
+        val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 if (callbackType == ScanSettings.CALLBACK_TYPE_MATCH_LOST) {
                     discoveredDevices.remove(result.device.address)
@@ -971,8 +997,9 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             }
         }
 
+        scanCallback = callback
         recordScanStart()
-        scanner.startScan(scanFilters, scanSettings, scanCallback)
+        scanner.startScan(scanFilters, scanSettings, callback)
     }
 
     private fun scanThrottleRetryAfterMs(): Long {
@@ -1092,9 +1119,19 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
                 )
             }
         }
+        if (ApiLevel.isAtLeast36_1()) {
+            options?.scanType?.let { scanType ->
+                builder.setScanType(
+                    when (scanType) {
+                        ScanType.ACTIVE -> ScanSettings.SCAN_TYPE_ACTIVE
+                        ScanType.PASSIVE -> ScanSettings.SCAN_TYPE_PASSIVE
+                    }
+                )
+            }
+        }
         // API 36.1+: let the controller drop weak advertisements. The
         // in-process filter in passesScanFilters() still applies everywhere.
-        if (isAtLeastApi36_1()) {
+        if (ApiLevel.isAtLeast36_1()) {
             options?.rssiThreshold?.let { threshold ->
                 if (threshold.isFinite()) {
                     try {
@@ -1172,7 +1209,8 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             completeServiceUUIDs128 = uuidsOfWidth(128),
             serviceData16 = dataOfWidth(16),
             serviceData32 = dataOfWidth(32),
-            serviceData128 = dataOfWidth(128)
+            serviceData128 = dataOfWidth(128),
+            appearance = record?.let { appearanceOf(it) }?.toDouble()
         )
         return BLEDevice(
             id = result.device.address,
@@ -1186,7 +1224,11 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             manufacturerCompanyId = manufacturerEntries?.firstOrNull()?.companyId,
             manufacturerDataEntries = manufacturerEntries?.toTypedArray(),
             txPowerLevel = txPower,
-            isConnectable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) result.isConnectable else null
+            isConnectable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) result.isConnectable else null,
+            primaryPhy = scanPhyOrNull(result) { it.primaryPhy },
+            secondaryPhy = scanPhyOrNull(result) { it.secondaryPhy },
+            advertisingSid = advertisingSidOf(result)?.toDouble(),
+            periodicAdvertisingIntervalMs = periodicIntervalOf(result)
         )
     }
 
@@ -1231,6 +1273,12 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             }
         } ?: return Promise.rejected(IllegalArgumentException("Device not found: $deviceId"))
 
+        try {
+            validateConnectThresholds(options)
+        } catch (error: IllegalArgumentException) {
+            return Promise.rejected(error)
+        }
+
         val autoConnect = options?.autoConnect ?: false
         // A background (autoConnect) connection waits for the device
         // indefinitely by design, so it only times out when asked to.
@@ -1240,7 +1288,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         val promise = Promise<Unit>()
         pendingConnections[deviceId] = promise
         pendingConnectionAttempts[deviceId] = 0
-        pendingConnectionAutoConnect[deviceId] = autoConnect
+        pendingConnectionOptions[deviceId] = options
         if (timeoutMs > 0) {
             scheduleConnectionTimeout(deviceId, timeoutMs)
         } else {
@@ -1250,10 +1298,19 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         return promise
     }
 
+    private fun validateConnectThresholds(options: ConnectOptions) {
+        options.rssiThresholdDbm?.let {
+            require(it in -127.0..20.0) { "rssiThresholdDbm must be between -127 and 20" }
+        }
+        options.pathlossThresholdDb?.let {
+            require(it in 0.0..100.0) { "pathlossThresholdDb must be between 0 and 100" }
+        }
+    }
+
     override fun disconnect(deviceId: String) {
         pendingConnectionTimeouts.remove(deviceId)?.cancel()
         pendingConnectionAttempts.remove(deviceId)
-        pendingConnectionAutoConnect.remove(deviceId)
+        pendingConnectionOptions.remove(deviceId)
         pendingConnectionGatts.remove(deviceId)?.let { gatt ->
             gatt.disconnect()
             gatt.close()
@@ -1884,7 +1941,8 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     /**
      * Bond events for every device (not only ones this module bonds):
      * ACTION_BOND_STATE_CHANGED (with the API 36.1+ bond-loss reason) and the
-     * API 36+ ACTION_KEY_MISSING / ACTION_ENCRYPTION_CHANGE broadcasts.
+     * API 36+ ACTION_KEY_MISSING / ACTION_ENCRYPTION_CHANGE broadcasts. Also
+     * the name and (API 37.2+) appearance changes of remote devices.
      */
     @Synchronized
     private fun ensureBondStateReceiver() {
@@ -1897,6 +1955,8 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
                     BluetoothDevice.ACTION_BOND_STATE_CHANGED -> handleBondStateChanged(intent)
                     BluetoothDevice.ACTION_KEY_MISSING -> handleKeyMissing(intent)
                     BluetoothDevice.ACTION_ENCRYPTION_CHANGE -> handleEncryptionChange(intent)
+                    BluetoothDevice.ACTION_NAME_CHANGED -> handleNameChanged(intent)
+                    ACTION_LE_APPEARANCE_CHANGED -> handleAppearanceChanged(intent)
                 }
             }
         }
@@ -1905,6 +1965,10 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
             filter.addAction(BluetoothDevice.ACTION_KEY_MISSING)
             filter.addAction(BluetoothDevice.ACTION_ENCRYPTION_CHANGE)
+        }
+        filter.addAction(BluetoothDevice.ACTION_NAME_CHANGED)
+        if (ApiLevel.isAtLeast37_2()) {
+            filter.addAction(ACTION_LE_APPEARANCE_CHANGED)
         }
         // Must stay RECEIVER_EXPORTED: Bluetooth broadcasts are sent by the
         // privileged Bluetooth app, not the system UID, and Android documents
@@ -1918,6 +1982,23 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             context.registerReceiver(receiver, filter)
         }
         bondStateReceiver = receiver
+    }
+
+    private fun handleNameChanged(intent: Intent) {
+        val device = getBluetoothDeviceExtra(intent) ?: return
+        val name = intent.getStringExtra(BluetoothDevice.EXTRA_NAME) ?: return
+        eventEmitter.emit("deviceNameChanged", mapOf("deviceId" to device.address, "name" to name))
+    }
+
+    private fun handleAppearanceChanged(intent: Intent) {
+        val device = getBluetoothDeviceExtra(intent) ?: return
+        eventEmitter.emit(
+            "appearanceChanged",
+            mapOf(
+                "deviceId" to device.address,
+                "appearance" to intent.getIntExtra(EXTRA_LE_APPEARANCE, LE_APPEARANCE_UNKNOWN)
+            )
+        )
     }
 
     private fun handleKeyMissing(intent: Intent) {
@@ -1937,13 +2018,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
                 "deviceId" to device.address,
                 "status" to intent.getIntExtra(BluetoothDevice.EXTRA_ENCRYPTION_STATUS, -1),
                 "enabled" to intent.getBooleanExtra(BluetoothDevice.EXTRA_ENCRYPTION_ENABLED, false),
-                "algorithm" to when (algorithm) {
-                    -1 -> null
-                    BluetoothDevice.ENCRYPTION_ALGORITHM_NONE -> "none"
-                    BluetoothDevice.ENCRYPTION_ALGORITHM_E0 -> "e0"
-                    BluetoothDevice.ENCRYPTION_ALGORITHM_AES -> "aes"
-                    else -> "unknown"
-                },
+                "algorithm" to if (algorithm == -1) null else encryptionAlgorithmName(algorithm),
                 "keySize" to keySize.takeIf { it >= 0 },
                 "transport" to when (transport) {
                     -1 -> null
@@ -1957,7 +2032,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     }
 
     private fun bondLossReasonName(intent: Intent): String? {
-        if (!isAtLeastApi36_1() || !intent.hasExtra(BluetoothDevice.EXTRA_BOND_LOSS_REASON)) return null
+        if (!ApiLevel.isAtLeast36_1() || !intent.hasExtra(BluetoothDevice.EXTRA_BOND_LOSS_REASON)) return null
         return when (intent.getIntExtra(BluetoothDevice.EXTRA_BOND_LOSS_REASON, BluetoothDevice.BOND_LOSS_REASON_UNKNOWN)) {
             BluetoothDevice.BOND_LOSS_REASON_BREDR_AUTH_FAILURE -> "bredrAuthFailure"
             BluetoothDevice.BOND_LOSS_REASON_BREDR_INCOMING_PAIRING -> "bredrIncomingPairing"
@@ -2040,6 +2115,19 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         val device = resolveBluetoothDevice(deviceId)
             ?: return Promise.rejected(IllegalArgumentException("Device not found: $deviceId"))
 
+        // API 36+: the public way, open to apps associated with the device.
+        try {
+            companionPicker.removeBond(NitroModules.applicationContext, device.address)?.let { removed ->
+                return if (removed) {
+                    Promise.resolved(bondStateFor(device))
+                } else {
+                    Promise.rejected(IllegalStateException("Failed to remove bond for $deviceId"))
+                }
+            }
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "CompanionDeviceManager.removeBond failed for $deviceId; trying the fallback", error)
+        }
+
         return try {
             val method = device.javaClass.getMethod("removeBond")
             val removed = method.invoke(device) as? Boolean ?: false
@@ -2054,7 +2142,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     }
 
     override fun requestSubrateMode(deviceId: String, mode: SubrateMode): Promise<Unit> {
-        if (!isAtLeastApi36_1()) {
+        if (!ApiLevel.isAtLeast36_1()) {
             return unsupportedPromise("Connection subrating requires Android 16 QPR2 (API 36.1) or newer")
         }
         val gatt = connectedDevices[deviceId]
@@ -2094,12 +2182,314 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         return companionPicker.remove(NitroModules.applicationContext, associationId)
     }
 
+    override fun renameAssociatedDevice(associationId: String): Promise<Unit> {
+        return unsupportedPromise("Android has no system sheet for renaming an associated device")
+    }
+
+    override fun startObservingDevicePresence(associationId: String): Promise<Unit> {
+        return companionPicker.observePresence(NitroModules.applicationContext, associationId, observe = true)
+    }
+
+    override fun stopObservingDevicePresence(associationId: String): Promise<Unit> {
+        return companionPicker.observePresence(NitroModules.applicationContext, associationId, observe = false)
+    }
+
+    // ========== Ranging (android.ranging, API 36+) ==========
+
+    private fun supportsRanging(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+            NitroModules.applicationContext?.getSystemService(RangingManager::class.java) != null
+    }
+
+    private fun supportsChannelSounding(): Boolean {
+        return supportsRanging() && NitroModules.applicationContext?.packageManager
+            ?.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE_CHANNEL_SOUNDING) == true
+    }
+
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    @Synchronized
+    private fun ranging(): RangingController {
+        return rangingController
+            ?: RangingController(TAG, eventEmitter::emit).also { rangingController = it }
+    }
+
     override fun startChannelSoundingSession(deviceId: String): Promise<Unit> {
-        return unsupportedPromise(CHANNEL_SOUNDING_UNSUPPORTED_MESSAGE)
+        return startRangingSession(
+            deviceId,
+            RangingOptions(
+                technology = null,
+                role = null,
+                updateRate = null,
+                securityLevel = null,
+                environment = null,
+                sight = null,
+                measurementLimit = null
+            )
+        )
     }
 
     override fun stopChannelSoundingSession(deviceId: String): Promise<Unit> {
-        return unsupportedPromise(CHANNEL_SOUNDING_UNSUPPORTED_MESSAGE)
+        return stopRangingSession(deviceId)
+    }
+
+    override fun getRangingCapabilities(): Promise<RangingCapabilities> {
+        val context = NitroModules.applicationContext
+            ?: return Promise.rejected(IllegalStateException("React context unavailable"))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
+            return Promise.resolved(
+                RangingCapabilities(
+                    channelSounding = RangingAvailability.UNSUPPORTED,
+                    rssi = RangingAvailability.UNSUPPORTED,
+                    channelSoundingSecurityLevels = doubleArrayOf()
+                )
+            )
+        }
+        return ranging().capabilities(context)
+    }
+
+    override fun startRangingSession(deviceId: String, options: RangingOptions): Promise<Unit> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
+            return unsupportedPromise(RANGING_UNSUPPORTED_MESSAGE)
+        }
+        val context = NitroModules.applicationContext
+            ?: return Promise.rejected(IllegalStateException("React context unavailable"))
+        if (options.technology != RangingTechnology.RSSI && !supportsChannelSounding()) {
+            return unsupportedPromise("Bluetooth Channel Sounding is not supported by this device")
+        }
+        if (!hasRequiredBluetoothPermissions(BluetoothPermission.RANGING)) {
+            return Promise.rejected(
+                SecurityException(
+                    "Ranging needs the android.permission.RANGING permission: declare it in the manifest and call requestBluetoothPermission(['ranging'])"
+                )
+            )
+        }
+        return ranging().start(context, deviceId, options)
+    }
+
+    override fun stopRangingSession(deviceId: String): Promise<Unit> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
+            return unsupportedPromise(RANGING_UNSUPPORTED_MESSAGE)
+        }
+        return ranging().stop(deviceId)
+    }
+
+    // ========== Link details ==========
+
+    override fun getLinkStatus(deviceId: String, transport: LinkTransport): Promise<LinkStatus> {
+        if (!ApiLevel.isAtLeast36_1()) {
+            return unsupportedPromise("getLinkStatus requires Android 16 QPR2 (API 36.1) or newer")
+        }
+        val device = resolveBluetoothDevice(deviceId)
+            ?: return Promise.rejected(IllegalArgumentException("Device not found: $deviceId"))
+        val nativeTransport = when (transport) {
+            LinkTransport.LE -> BluetoothDevice.TRANSPORT_LE
+            LinkTransport.BREDR -> BluetoothDevice.TRANSPORT_BREDR
+        }
+        return try {
+            val encryption = device.getEncryptionStatus(nativeTransport)
+            var bonded = device.bondState == BluetoothDevice.BOND_BONDED
+            var pairingAlgorithm: String? = null
+            if (Build.VERSION.SDK_INT >= ApiLevel.CINNAMON_BUN) {
+                val bond = device.getBondStatus(nativeTransport)
+                bonded = bond != null
+                pairingAlgorithm = bond?.let { pairingAlgorithmName(it.pairingAlgorithm) }
+            }
+            Promise.resolved(
+                LinkStatus(
+                    connected = device.isConnected(nativeTransport),
+                    encrypted = encryption != null,
+                    encryptionAlgorithm = encryption?.let { encryptionAlgorithmName(it.algorithm) },
+                    keySize = encryption?.keySize?.toDouble(),
+                    bonded = bonded,
+                    pairingAlgorithm = pairingAlgorithm,
+                    keyMissingCount = device.keyMissingCount.toDouble()
+                )
+            )
+        } catch (error: SecurityException) {
+            Promise.rejected(error)
+        }
+    }
+
+    private fun encryptionAlgorithmName(algorithm: Int): String {
+        return when (algorithm) {
+            BluetoothDevice.ENCRYPTION_ALGORITHM_NONE -> "none"
+            BluetoothDevice.ENCRYPTION_ALGORITHM_E0 -> "e0"
+            BluetoothDevice.ENCRYPTION_ALGORITHM_AES -> "aes"
+            else -> "unknown"
+        }
+    }
+
+    private fun pairingAlgorithmName(algorithm: Int): String {
+        return when (algorithm) {
+            BluetoothDevice.PAIRING_ALGORITHM_BREDR_LEGACY -> "bredrLegacy"
+            BluetoothDevice.PAIRING_ALGORITHM_BREDR_SSP -> "bredrSsp"
+            BluetoothDevice.PAIRING_ALGORITHM_LE_LEGACY -> "leLegacy"
+            BluetoothDevice.PAIRING_ALGORITHM_SC -> "secureConnections"
+            else -> "unknown"
+        }
+    }
+
+    override fun cancelBond(deviceId: String): Promise<Unit> {
+        if (Build.VERSION.SDK_INT < ApiLevel.CINNAMON_BUN) {
+            return unsupportedPromise("cancelBond requires Android 17 (API 37) or newer")
+        }
+        val device = resolveBluetoothDevice(deviceId)
+            ?: return Promise.rejected(IllegalArgumentException("Device not found: $deviceId"))
+        return try {
+            if (device.cancelBondProcess()) {
+                Promise.resolved(Unit)
+            } else {
+                Promise.rejected(IllegalStateException("No bonding in progress for $deviceId"))
+            }
+        } catch (error: SecurityException) {
+            Promise.rejected(error)
+        }
+    }
+
+    override fun disconnectAcl(deviceId: String, transport: AclTransport): Promise<Unit> {
+        if (!ApiLevel.isAtLeast37_2()) {
+            return unsupportedPromise("disconnectAcl requires Android 17 QPR2 (API 37.2) or newer")
+        }
+        val device = resolveBluetoothDevice(deviceId)
+            ?: return Promise.rejected(IllegalArgumentException("Device not found: $deviceId"))
+        val nativeTransport = when (transport) {
+            AclTransport.AUTO -> BluetoothDevice.TRANSPORT_AUTO
+            AclTransport.LE -> BluetoothDevice.TRANSPORT_LE
+            AclTransport.BREDR -> BluetoothDevice.TRANSPORT_BREDR
+        }
+        return try {
+            val status = ApiLevel.call(device, "disconnectAcl", nativeTransport) as Int
+            if (status == BluetoothStatusCodes.SUCCESS) {
+                Promise.resolved(Unit)
+            } else {
+                Promise.rejected(
+                    IllegalStateException("disconnectAcl failed for $deviceId: ${bluetoothStatusName(status)} ($status)")
+                )
+            }
+        } catch (error: SecurityException) {
+            Promise.rejected(
+                SecurityException("disconnectAcl needs an association with $deviceId from showDevicePicker()", error)
+            )
+        } catch (error: ReflectiveOperationException) {
+            Promise.rejected(UnsupportedOperationException("disconnectAcl is unavailable on this Android build", error))
+        }
+    }
+
+    override fun getAppearance(deviceId: String): Promise<Double> {
+        if (!ApiLevel.isAtLeast37_2()) {
+            return unsupportedPromise("getAppearance requires Android 17 QPR2 (API 37.2) or newer")
+        }
+        val device = resolveBluetoothDevice(deviceId)
+            ?: return Promise.rejected(IllegalArgumentException("Device not found: $deviceId"))
+        return try {
+            Promise.resolved((ApiLevel.call(device, "getLeAppearance") as Int).toDouble())
+        } catch (error: SecurityException) {
+            Promise.rejected(error)
+        } catch (error: ReflectiveOperationException) {
+            Promise.rejected(UnsupportedOperationException("getAppearance is unavailable on this Android build", error))
+        }
+    }
+
+    @Synchronized
+    override fun startSystemConnectionEvents(options: SystemConnectionEventOptions): Promise<Unit> {
+        val context = NitroModules.applicationContext
+            ?: return Promise.rejected(IllegalStateException("React context unavailable"))
+        if (!hasRequiredBluetoothPermissions(BluetoothPermission.CONNECT)) {
+            return Promise.rejected(SecurityException("Missing Bluetooth permissions"))
+        }
+        stopSystemConnectionEvents()
+
+        val deviceIds = options.deviceIds?.map { it.uppercase() }?.toSet().orEmpty()
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val device = getBluetoothDeviceExtra(intent) ?: return
+                if (deviceIds.isNotEmpty() && device.address !in deviceIds) return
+                val name = try {
+                    device.name
+                } catch (_: SecurityException) {
+                    null
+                }
+                val transport = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    when (intent.getIntExtra(BluetoothDevice.EXTRA_TRANSPORT, BluetoothDevice.TRANSPORT_AUTO)) {
+                        BluetoothDevice.TRANSPORT_LE -> "le"
+                        BluetoothDevice.TRANSPORT_BREDR -> "bredr"
+                        else -> null
+                    }
+                } else {
+                    null
+                }
+                eventEmitter.emit(
+                    "systemConnectionChanged",
+                    mapOf(
+                        "deviceId" to device.address,
+                        "name" to name,
+                        "connected" to (intent.action == BluetoothDevice.ACTION_ACL_CONNECTED),
+                        "transport" to transport
+                    ).filterValues { it != null }
+                )
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+        }
+        // Exported for the same reason as the bond receiver.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            context.registerReceiver(receiver, filter)
+        }
+        systemConnectionReceiver = receiver
+        return Promise.resolved(Unit)
+    }
+
+    @Synchronized
+    override fun stopSystemConnectionEvents() {
+        val receiver = systemConnectionReceiver ?: return
+        systemConnectionReceiver = null
+        try {
+            NitroModules.applicationContext?.unregisterReceiver(receiver)
+        } catch (error: IllegalArgumentException) {
+            Log.w(TAG, "The connection receiver was already unregistered", error)
+        }
+    }
+
+    override fun getAncsAuthorization(deviceId: String): Promise<Boolean> {
+        return unsupportedPromise("The Apple Notification Center Service only exists on iOS")
+    }
+
+    override fun getMaximumUpdateValueLength(centralId: String): Promise<Double> {
+        val mtu = serverMtus[centralId]
+            ?: return Promise.rejected(IllegalStateException("Central not connected: $centralId"))
+        return Promise.resolved((mtu - ATT_HEADER_LENGTH).coerceAtMost(MAX_ATTRIBUTE_VALUE_LENGTH).toDouble())
+    }
+
+    override fun setDesiredConnectionLatency(centralId: String, latency: ConnectionLatency): Promise<Unit> {
+        return unsupportedPromise("Android does not let a GATT server ask for a connection latency")
+    }
+
+    private fun emitConnectionParameters(
+        deviceId: String,
+        role: String,
+        interval: Int,
+        latency: Int,
+        supervisionTimeout: Int,
+        status: Int
+    ) {
+        // Older releases call the same method as a non-SDK callback.
+        if (!ApiLevel.isAtLeast37_2()) return
+        eventEmitter.emit(
+            "connectionParametersChanged",
+            mapOf(
+                "deviceId" to deviceId,
+                "role" to role,
+                "intervalMs" to interval * CONNECTION_INTERVAL_UNIT_MS,
+                "latency" to latency,
+                "supervisionTimeoutMs" to supervisionTimeout * SUPERVISION_TIMEOUT_UNIT_MS,
+                "status" to status
+            )
+        )
     }
 
     private fun bluetoothStatusName(status: Int): String {
@@ -2167,30 +2557,13 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         val scanResponseBuilder = AdvertiseData.Builder()
         options.localName?.let { scanResponseBuilder.setIncludeDeviceName(true) }
 
-        val parameters = AdvertisingSetParameters.Builder()
-            .setLegacyMode(options.legacyMode ?: false)
-            .setConnectable(options.connectable ?: true)
-            .setScannable(options.scannable ?: false)
-            .setAnonymous(options.anonymous ?: false)
-            .setIncludeTxPower(options.includeTxPower ?: false)
-            .setPrimaryPhy(phyToAdvertisingPhy(options.primaryPhy ?: BluetoothPhy.LE1M))
-            .setSecondaryPhy(phyToAdvertisingPhy(options.secondaryPhy ?: BluetoothPhy.LE1M))
-            .setInterval(options.interval?.toInt() ?: AdvertisingSetParameters.INTERVAL_MEDIUM)
-            .setTxPowerLevel(extendedAdvertisingTxPower(options))
-            .build()
-
-        val callback = object : AdvertisingSetCallback() {
-            override fun onAdvertisingSetStarted(
-                advertisingSet: AdvertisingSet?,
-                txPower: Int,
-                status: Int
-            ) {
-                if (status == AdvertisingSetCallback.ADVERTISE_SUCCESS && advertisingSet != null) {
-                    extendedAdvertisingSets[id] = advertisingSet
+        val managed = ManagedAdvertisingSet(
+            onStarted = { status ->
+                if (status == AdvertisingSetCallback.ADVERTISE_SUCCESS) {
                     promise.resolve(id)
                     eventEmitter.emit("advertisingStarted", mapOf("advertisingId" to id))
                 } else {
-                    extendedAdvertisingCallbacks.remove(id)
+                    extendedAdvertisingSets.remove(id)
                     promise.reject(IllegalStateException("Extended advertising failed (status=$status)"))
                     eventEmitter.emit(
                         "advertisingStartFailed",
@@ -2201,19 +2574,155 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
                         )
                     )
                 }
+            },
+            onEnabledChanged = { enabled, status ->
+                eventEmitter.emit(
+                    "extendedAdvertisingStateChanged",
+                    mapOf("advertisingId" to id, "enabled" to enabled, "status" to status)
+                )
+            }
+        )
+
+        extendedAdvertisingSets[id] = managed
+        try {
+            val periodic = options.periodic
+            if (periodic != null && !adapter.isLePeriodicAdvertisingSupported) {
+                throw UnsupportedOperationException("Periodic advertising is not supported by this device")
+            }
+            advertiser.startAdvertisingSet(
+                buildAdvertisingSetParameters(options),
+                dataBuilder.build(),
+                options.scanResponseData?.let { buildAdvertiseData(it) } ?: scanResponseBuilder.build(),
+                periodic?.let { buildPeriodicParameters(it) },
+                periodic?.data?.let { buildAdvertiseData(it) },
+                advertisingDurationUnits(options.durationMs ?: 0.0),
+                advertisingMaxEvents(options.maxEvents ?: 0.0),
+                managed
+            )
+        } catch (error: RuntimeException) {
+            // Invalid combinations throw before anything started.
+            extendedAdvertisingSets.remove(id)
+            promise.reject(error)
+        }
+        return promise
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun buildAdvertisingSetParameters(options: ExtendedAdvertisingOptions): AdvertisingSetParameters {
+        val builder = AdvertisingSetParameters.Builder()
+            .setLegacyMode(options.legacyMode ?: false)
+            // A set with a periodic train cannot be connectable.
+            .setConnectable(options.connectable ?: (options.periodic == null))
+            .setScannable(options.scannable ?: false)
+            .setAnonymous(options.anonymous ?: false)
+            .setIncludeTxPower(options.includeTxPower ?: false)
+            .setPrimaryPhy(phyToAdvertisingPhy(options.primaryPhy ?: BluetoothPhy.LE1M))
+            .setSecondaryPhy(phyToAdvertisingPhy(options.secondaryPhy ?: BluetoothPhy.LE1M))
+            .setInterval(options.interval?.toInt() ?: AdvertisingSetParameters.INTERVAL_MEDIUM)
+            .setTxPowerLevel(extendedAdvertisingTxPower(options))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            options.discoverable?.let { builder.setDiscoverable(it) }
+        }
+        return builder.build()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun buildPeriodicParameters(options: PeriodicAdvertisingOptions): PeriodicAdvertisingParameters {
+        val builder = PeriodicAdvertisingParameters.Builder()
+            .setIncludeTxPower(options.includeTxPower ?: false)
+        options.intervalMs?.let { builder.setInterval((it / CONNECTION_INTERVAL_UNIT_MS).toInt()) }
+        return builder.build()
+    }
+
+    private fun buildAdvertiseData(data: AdvertisingDataTypes): AdvertiseData {
+        return AdvertiseData.Builder().also { processAdvertisingData(data, it) }.build()
+    }
+
+    private fun advertisingDurationUnits(durationMs: Double): Int {
+        require(durationMs in 0.0..655_350.0) { "durationMs must be between 0 and 655350" }
+        return kotlin.math.ceil(durationMs / ADVERTISING_DURATION_UNIT_MS).toInt()
+    }
+
+    private fun advertisingMaxEvents(maxEvents: Double): Int {
+        require(maxEvents in 0.0..255.0) { "maxEvents must be between 0 and 255" }
+        return maxEvents.toInt()
+    }
+
+    /** Runs changes to a running set in order; the promise follows the last. */
+    private fun changeAdvertisingSet(
+        advertisingId: String,
+        block: suspend (ManagedAdvertisingSet) -> Unit
+    ): Promise<Unit> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return unsupportedPromise("BLE extended advertising requires Android 8.0 or newer")
+        }
+        val set = extendedAdvertisingSets[advertisingId]
+            ?: return Promise.rejected(IllegalArgumentException("Unknown advertising set: $advertisingId"))
+        val promise = Promise<Unit>()
+        bluetoothScope.launch {
+            try {
+                block(set)
+                promise.resolve(Unit)
+            } catch (error: CancellationException) {
+                promise.reject(error)
+                throw error
+            } catch (error: Exception) {
+                promise.reject(error)
             }
         }
-
-        extendedAdvertisingCallbacks[id] = callback
-        advertiser.startAdvertisingSet(
-            parameters,
-            dataBuilder.build(),
-            scanResponseBuilder.build(),
-            null,
-            null,
-            callback
-        )
         return promise
+    }
+
+    override fun updateExtendedAdvertising(
+        advertisingId: String,
+        update: ExtendedAdvertisingUpdate
+    ): Promise<Unit> = changeAdvertisingSet(advertisingId) { managed ->
+        update.advertisingData?.let { data ->
+            managed.apply(ManagedAdvertisingSet.Change.DATA) { it.setAdvertisingData(buildAdvertiseData(data)) }
+        }
+        update.scanResponseData?.let { data ->
+            managed.apply(ManagedAdvertisingSet.Change.SCAN_RESPONSE) {
+                it.setScanResponseData(buildAdvertiseData(data))
+            }
+        }
+        update.periodicData?.let { data ->
+            managed.apply(ManagedAdvertisingSet.Change.PERIODIC_DATA) {
+                it.setPeriodicAdvertisingData(buildAdvertiseData(data))
+            }
+        }
+    }
+
+    override fun setExtendedAdvertisingEnabled(
+        advertisingId: String,
+        enabled: Boolean,
+        durationMs: Double,
+        maxEvents: Double
+    ): Promise<Unit> = changeAdvertisingSet(advertisingId) { managed ->
+        val change = if (enabled) ManagedAdvertisingSet.Change.ENABLE else ManagedAdvertisingSet.Change.DISABLE
+        managed.apply(change) {
+            it.enableAdvertising(enabled, advertisingDurationUnits(durationMs), advertisingMaxEvents(maxEvents))
+        }
+    }
+
+    override fun setExtendedAdvertisingParameters(
+        advertisingId: String,
+        options: ExtendedAdvertisingOptions
+    ): Promise<Unit> = changeAdvertisingSet(advertisingId) { managed ->
+        managed.apply(ManagedAdvertisingSet.Change.PARAMETERS) {
+            it.setAdvertisingParameters(buildAdvertisingSetParameters(options))
+        }
+    }
+
+    override fun setPeriodicAdvertisingEnabled(
+        advertisingId: String,
+        enabled: Boolean
+    ): Promise<Unit> = changeAdvertisingSet(advertisingId) { managed ->
+        val change = if (enabled) {
+            ManagedAdvertisingSet.Change.PERIODIC_ENABLE
+        } else {
+            ManagedAdvertisingSet.Change.PERIODIC_DISABLE
+        }
+        managed.apply(change) { it.setPeriodicAdvertisingEnabled(enabled) }
     }
 
     /**
@@ -2222,7 +2731,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
      */
     private fun extendedAdvertisingTxPower(options: ExtendedAdvertisingOptions): Int {
         @Suppress("DEPRECATION")
-        val maxTxPower = if (Build.VERSION.SDK_INT >= API_CINNAMON_BUN) {
+        val maxTxPower = if (Build.VERSION.SDK_INT >= ApiLevel.CINNAMON_BUN) {
             AdvertisingSetParameters.TX_POWER_MAX_AVAILABLE
         } else {
             AdvertisingSetParameters.TX_POWER_MAX
@@ -2237,9 +2746,9 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
         ensureBluetoothManager()
-        extendedAdvertisingSets.remove(advertisingId)
-        val callback = extendedAdvertisingCallbacks.remove(advertisingId) ?: return
-        bluetoothAdapter?.bluetoothLeAdvertiser?.stopAdvertisingSet(callback)
+        val managed = extendedAdvertisingSets.remove(advertisingId) ?: return
+        managed.markStopped()
+        bluetoothAdapter?.bluetoothLeAdvertiser?.stopAdvertisingSet(managed)
     }
 
     override fun publishL2CAPChannel(encryptionRequired: Boolean?): Promise<L2CAPChannel> {
@@ -2846,7 +3355,22 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     }
 
     private fun buildGattServerCallback(): BluetoothGattServerCallback {
-        return object : BluetoothGattServerCallback() {
+        return object : GattConnectionCallbacks.Server() {
+            // API 37.2+.
+            override fun onConnectionParameters(
+                device: BluetoothDevice,
+                interval: Int,
+                latency: Int,
+                supervisionTimeout: Int,
+                status: Int
+            ) {
+                emitConnectionParameters(device.address, "peripheral", interval, latency, supervisionTimeout, status)
+            }
+
+            override fun onMtuChanged(device: BluetoothDevice, mtu: Int) {
+                serverMtus[device.address] = mtu
+            }
+
             override fun onServiceAdded(status: Int, service: BluetoothGattService) {
                 if (status != BluetoothGatt.GATT_SUCCESS) {
                     Log.e(TAG, "Failed to publish GATT service ${service.uuid} (status=$status)")
@@ -2858,7 +3382,10 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             }
 
             override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
-                if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    serverMtus.putIfAbsent(device.address, DEFAULT_ATT_MTU)
+                } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    serverMtus.remove(device.address)
                     preparedWrites.remove(device.address)
                     rejectPeripheralRequestsForDevice(device.address)
                     dropServerCentral(device)
@@ -3313,7 +3840,17 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
     }
 
     private fun createGattCallback(deviceId: String): BluetoothGattCallback {
-        return object : BluetoothGattCallback() {
+        return object : GattConnectionCallbacks.Client() {
+            // API 37.2+.
+            override fun onConnectionParameters(
+                interval: Int,
+                latency: Int,
+                supervisionTimeout: Int,
+                status: Int
+            ) {
+                emitConnectionParameters(deviceId, "central", interval, latency, supervisionTimeout, status)
+            }
+
             override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
                 if (status != BluetoothGatt.GATT_SUCCESS && newState != BluetoothProfile.STATE_CONNECTED) {
                     // An established link that drops (supervision timeout, remote
@@ -3694,6 +4231,12 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
 
     override fun setEventListenerCount(eventName: String, count: Double) {
         legacyListenerCounts[eventName] = count.toInt().coerceAtLeast(0)
+        if (eventName == DEVICE_PRESENCE_EVENT) {
+            // Hands over what the companion service reported before JS listened.
+            DevicePresenceEvents.setSink(
+                if (count > 0) { payload -> eventEmitter.emit(DEVICE_PRESENCE_EVENT, payload) } else null
+            )
+        }
     }
 
     override fun setCharacteristicNotificationListener(
@@ -3825,19 +4368,29 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             return
         }
 
-        val autoConnect = pendingConnectionAutoConnect[deviceId] ?: false
+        val options = pendingConnectionOptions[deviceId]
+        val autoConnect = options?.autoConnect ?: false
         val callback = createGattCallback(deviceId)
         val gatt: BluetoothGatt? = try {
             when {
                 // API 37 deprecates the Context overloads in favour of a
                 // settings object. The direct executor keeps callbacks on
                 // the Bluetooth binder thread, as the old overloads did.
-                Build.VERSION.SDK_INT >= API_CINNAMON_BUN -> {
+                Build.VERSION.SDK_INT >= ApiLevel.CINNAMON_BUN -> {
                     val settings = BluetoothGattConnectionSettings.Builder()
                         .setAutoConnectEnabled(autoConnect)
                         .setTransport(BluetoothDevice.TRANSPORT_LE)
-                        .build()
-                    device.connectGatt(settings, DIRECT_EXECUTOR, callback)
+                    options?.automaticMtu?.let { settings.setAutomaticMtuEnabled(it) }
+                    options?.opportunistic?.let { settings.setOpportunisticEnabled(it) }
+                    if (ApiLevel.isAtLeast37_2()) {
+                        options?.rssiThresholdDbm?.let {
+                            ApiLevel.call(settings, "setRssiThresholdDbm", it.toInt())
+                        }
+                        options?.pathlossThresholdDb?.let {
+                            ApiLevel.call(settings, "setPathlossThresholdDb", it.toInt())
+                        }
+                    }
+                    device.connectGatt(settings.build(), DIRECT_EXECUTOR, callback)
                 }
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.M -> {
                     @Suppress("DEPRECATION")
@@ -4473,6 +5026,7 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
 
         record?.deviceName?.let { advertisingData["completeLocalName"] = it }
         txPower?.let { advertisingData["txPowerLevel"] = it }
+        record?.let { appearanceOf(it) }?.let { advertisingData["appearance"] = it }
         manufacturerData?.let { advertisingData["manufacturerData"] = it }
         manufacturerEntryMaps?.let { advertisingData["manufacturerDataEntries"] = it }
         serviceUUIDs?.let { addServiceUuidBuckets(it, advertisingData) }
@@ -4491,8 +5045,57 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
             "rssi" to result.rssi,
             "txPowerLevel" to txPower,
             "isConnectable" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) result.isConnectable else null,
+            "primaryPhy" to scanPhyOrNull(result) { it.primaryPhy }?.let { phyName(it) },
+            "secondaryPhy" to scanPhyOrNull(result) { it.secondaryPhy }?.let { phyName(it) },
+            "advertisingSid" to advertisingSidOf(result),
+            "periodicAdvertisingIntervalMs" to periodicIntervalOf(result),
             "advertisingData" to advertisingData
         )
+    }
+
+    private fun scanPhyOrNull(result: ScanResult, phyOf: (ScanResult) -> Int): BluetoothPhy? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        return when (phyOf(result)) {
+            BluetoothDevice.PHY_LE_1M -> BluetoothPhy.LE1M
+            BluetoothDevice.PHY_LE_2M -> BluetoothPhy.LE2M
+            BluetoothDevice.PHY_LE_CODED -> BluetoothPhy.LECODED
+            else -> null
+        }
+    }
+
+    private fun phyName(phy: BluetoothPhy): String {
+        return when (phy) {
+            BluetoothPhy.LE1M -> "le1m"
+            BluetoothPhy.LE2M -> "le2m"
+            BluetoothPhy.LECODED -> "leCoded"
+        }
+    }
+
+    private fun advertisingSidOf(result: ScanResult): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        return result.advertisingSid.takeIf { it != ScanResult.SID_NOT_PRESENT }
+    }
+
+    private fun periodicIntervalOf(result: ScanResult): Double? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        return result.periodicAdvertisingInterval
+            .takeIf { it != ScanResult.PERIODIC_INTERVAL_NOT_PRESENT }
+            ?.let { it * CONNECTION_INTERVAL_UNIT_MS }
+    }
+
+    /** AD type 0x19; ScanRecord has no accessor for it. */
+    private fun appearanceOf(record: ScanRecord): Int? {
+        val bytes = record.bytes ?: return null
+        var index = 0
+        while (index < bytes.size) {
+            val length = bytes[index].toInt() and 0xFF
+            if (length == 0 || index + length >= bytes.size) return null
+            if (length == 3 && bytes[index + 1].toInt() == AD_TYPE_APPEARANCE) {
+                return (bytes[index + 2].toInt() and 0xFF) or ((bytes[index + 3].toInt() and 0xFF) shl 8)
+            }
+            index += length + 1
+        }
+        return null
     }
 
     private fun addServiceUuidBuckets(
@@ -5242,26 +5845,13 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         previousAdapterName = null
     }
 
-    /**
-     * Subrating, the controller RSSI scan threshold and the bond-loss reason
-     * shipped in Android 16 QPR2 (API 36.1), a minor SDK release that
-     * SDK_INT alone cannot tell apart from 36.0.
-     */
-    private fun isAtLeastApi36_1(): Boolean {
-        return Build.VERSION.SDK_INT >= API_CINNAMON_BUN ||
-            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
-                Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1)
-    }
-
     companion object {
         private const val TAG = "HybridMunimBluetooth"
-        /** Android 17. Build.VERSION_CODES.CINNAMON_BUN on compileSdk 37. */
-        private const val API_CINNAMON_BUN = 37
         private const val SCAN_RSSI_THRESHOLD_MIN = -127
         private const val SCAN_RSSI_THRESHOLD_MAX = 20
         private val DIRECT_EXECUTOR = Executor { command -> command.run() }
-        private const val CHANNEL_SOUNDING_UNSUPPORTED_MESSAGE =
-            "Bluetooth Channel Sounding is only available on iOS 27+; Android ranging (android.ranging) is not wrapped by munim-bluetooth"
+        private const val RANGING_UNSUPPORTED_MESSAGE =
+            "Ranging (android.ranging) requires Android 16 (API 36) or newer"
         // ATT "Unlikely Error" (0x0E); not exposed as a constant by the Android SDK
         private const val GATT_UNLIKELY_ERROR = 0x0E
         private const val BLUETOOTH_PERMISSION_REQUEST_CODE = 9137
@@ -5275,6 +5865,17 @@ class HybridMunimBluetooth : HybridMunimBluetoothSpec() {
         private const val SCAN_THROTTLE_WINDOW_MS = 30_000L
         private const val SCAN_THROTTLE_MAX_STARTS = 5
         private const val DEFAULT_ATT_MTU = 23
+        private const val ATT_HEADER_LENGTH = 3
+        /** Connection and periodic advertising intervals count 1.25 ms units. */
+        private const val CONNECTION_INTERVAL_UNIT_MS = 1.25
+        private const val SUPERVISION_TIMEOUT_UNIT_MS = 10
+        private const val ADVERTISING_DURATION_UNIT_MS = 10.0
+        private const val AD_TYPE_APPEARANCE = 0x19
+        // BluetoothDevice constants of API 37.2.
+        private const val ACTION_LE_APPEARANCE_CHANGED = "android.bluetooth.device.action.LE_APPEARANCE_CHANGED"
+        private const val EXTRA_LE_APPEARANCE = "android.bluetooth.device.extra.LE_APPEARANCE"
+        private const val LE_APPEARANCE_UNKNOWN = 0
+        private const val DEVICE_PRESENCE_EVENT = "devicePresenceChanged"
         private const val GATT_REFRESH_SETTLE_MS = 300L
         private const val MAX_ATTRIBUTE_VALUE_LENGTH = 512
         private const val WRITE_STARTED = 0

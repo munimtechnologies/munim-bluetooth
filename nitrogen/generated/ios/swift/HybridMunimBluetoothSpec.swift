@@ -52,6 +52,10 @@ public protocol HybridMunimBluetoothSpec_protocol: HybridObject {
   func removeBond(deviceId: String) throws -> Promise<BondState>
   func startExtendedAdvertising(options: ExtendedAdvertisingOptions) throws -> Promise<String>
   func stopExtendedAdvertising(advertisingId: String) throws -> Void
+  func updateExtendedAdvertising(advertisingId: String, update: ExtendedAdvertisingUpdate) throws -> Promise<Void>
+  func setExtendedAdvertisingEnabled(advertisingId: String, enabled: Bool, durationMs: Double, maxEvents: Double) throws -> Promise<Void>
+  func setExtendedAdvertisingParameters(advertisingId: String, options: ExtendedAdvertisingOptions) throws -> Promise<Void>
+  func setPeriodicAdvertisingEnabled(advertisingId: String, enabled: Bool) throws -> Promise<Void>
   func publishL2CAPChannel(encryptionRequired: Bool?) throws -> Promise<L2CAPChannel>
   func unpublishL2CAPChannel(psm: Double) throws -> Void
   func openL2CAPChannel(deviceId: String, psm: Double, encryptionRequired: Bool?) throws -> Promise<L2CAPChannel>
@@ -77,6 +81,18 @@ public protocol HybridMunimBluetoothSpec_protocol: HybridObject {
   func requestSubrateMode(deviceId: String, mode: SubrateMode) throws -> Promise<Void>
   func startChannelSoundingSession(deviceId: String) throws -> Promise<Void>
   func stopChannelSoundingSession(deviceId: String) throws -> Promise<Void>
+  func getRangingCapabilities() throws -> Promise<RangingCapabilities>
+  func startRangingSession(deviceId: String, options: RangingOptions) throws -> Promise<Void>
+  func stopRangingSession(deviceId: String) throws -> Promise<Void>
+  func getLinkStatus(deviceId: String, transport: LinkTransport) throws -> Promise<LinkStatus>
+  func cancelBond(deviceId: String) throws -> Promise<Void>
+  func disconnectAcl(deviceId: String, transport: AclTransport) throws -> Promise<Void>
+  func getAppearance(deviceId: String) throws -> Promise<Double>
+  func startSystemConnectionEvents(options: SystemConnectionEventOptions) throws -> Promise<Void>
+  func stopSystemConnectionEvents() throws -> Void
+  func getAncsAuthorization(deviceId: String) throws -> Promise<Bool>
+  func getMaximumUpdateValueLength(centralId: String) throws -> Promise<Double>
+  func setDesiredConnectionLatency(centralId: String, latency: ConnectionLatency) throws -> Promise<Void>
   func readCharacteristicBytes(deviceId: String, serviceUUID: String, characteristicUUID: String) throws -> Promise<ArrayBuffer>
   func writeCharacteristicBytes(deviceId: String, serviceUUID: String, characteristicUUID: String, value: ArrayBuffer, writeType: WriteType) throws -> Promise<Void>
   func updateCharacteristicValueBytes(serviceUUID: String, characteristicUUID: String, value: ArrayBuffer, notify: Bool) throws -> Promise<Void>
@@ -89,6 +105,9 @@ public protocol HybridMunimBluetoothSpec_protocol: HybridObject {
   func showDevicePicker(options: DevicePickerOptions) throws -> Promise<AssociatedDevice>
   func getAssociatedDevices() throws -> Promise<[AssociatedDevice]>
   func removeAssociatedDevice(associationId: String) throws -> Promise<Void>
+  func renameAssociatedDevice(associationId: String) throws -> Promise<Void>
+  func startObservingDevicePresence(associationId: String) throws -> Promise<Void>
+  func stopObservingDevicePresence(associationId: String) throws -> Promise<Void>
   func addListener(eventName: String) throws -> Void
   func removeListeners(count: Double) throws -> Void
 }

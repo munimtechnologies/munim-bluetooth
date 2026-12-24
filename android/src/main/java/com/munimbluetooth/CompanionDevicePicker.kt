@@ -8,6 +8,8 @@ import android.companion.AssociationInfo
 import android.companion.AssociationRequest
 import android.companion.BluetoothLeDeviceFilter
 import android.companion.CompanionDeviceManager
+import android.companion.ObservingDevicePresenceRequest
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
@@ -154,6 +156,73 @@ internal class CompanionDevicePicker(private val tag: String) {
             } else {
                 @Suppress("DEPRECATION")
                 manager.disassociate(associationId)
+            }
+            Promise.resolved(Unit)
+        } catch (error: RuntimeException) {
+            Promise.rejected(error)
+        }
+    }
+
+    /** API 36+: null when no association covers [address]. */
+    fun removeBond(context: Context?, address: String): Boolean? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return null
+        val manager = manager(context) ?: return null
+        val association = manager.myAssociations
+            .firstOrNull { it.deviceMacAddress?.toString().equals(address, ignoreCase = true) }
+            ?: return null
+        return manager.removeBond(association.id)
+    }
+
+    /** API 31+, and the app declared MunimCompanionDeviceService. */
+    fun isPresenceSupported(context: Context?): Boolean {
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !isSupported(context)) return false
+        return try {
+            context.packageManager.getServiceInfo(ComponentName(context, MunimCompanionDeviceService::class.java), 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
+    fun observePresence(context: Context?, associationId: String, observe: Boolean): Promise<Unit> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return Promise.rejected(
+                UnsupportedOperationException("Observing device presence requires Android 12 (API 31) or newer")
+            )
+        }
+        val manager = manager(context)
+            ?: return Promise.rejected(UnsupportedOperationException("CompanionDeviceManager is unavailable"))
+        if (!isPresenceSupported(context)) {
+            return Promise.rejected(
+                IllegalStateException(
+                    "Declare MunimCompanionDeviceService in the manifest (config plugin option androidDevicePresence) to observe device presence"
+                )
+            )
+        }
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                val id = associationId.toIntOrNull()
+                    ?: throw IllegalArgumentException("Unknown association: $associationId")
+                val request = ObservingDevicePresenceRequest.Builder().setAssociationId(id).build()
+                if (observe) {
+                    manager.startObservingDevicePresence(request)
+                } else {
+                    manager.stopObservingDevicePresence(request)
+                }
+            } else {
+                val address = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    manager.myAssociations.firstOrNull { it.id.toString() == associationId }
+                        ?.deviceMacAddress?.toString()?.uppercase()
+                        ?: throw IllegalArgumentException("Unknown association: $associationId")
+                } else {
+                    associationId
+                }
+                @Suppress("DEPRECATION")
+                if (observe) {
+                    manager.startObservingDevicePresence(address)
+                } else {
+                    manager.stopObservingDevicePresence(address)
+                }
             }
             Promise.resolved(Unit)
         } catch (error: RuntimeException) {

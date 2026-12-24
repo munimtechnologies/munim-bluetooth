@@ -62,7 +62,10 @@ data class ScanOptions(
   val legacy: Boolean?,
   @DoNotStrip
   @Keep
-  val phy: ScanPhy?
+  val phy: ScanPhy?,
+  @DoNotStrip
+  @Keep
+  val scanType: ScanType?
 ) {
   /* primary constructor */
 
@@ -84,6 +87,7 @@ data class ScanOptions(
       && Objects.deepEquals(this.matchMode, other.matchMode)
       && Objects.deepEquals(this.legacy, other.legacy)
       && Objects.deepEquals(this.phy, other.phy)
+      && Objects.deepEquals(this.scanType, other.scanType)
   }
 
   override fun hashCode(): Int {
@@ -102,7 +106,8 @@ data class ScanOptions(
       callbackType,
       matchMode,
       legacy,
-      phy
+      phy,
+      scanType
     ).contentDeepHashCode()
   }
 
@@ -114,8 +119,8 @@ data class ScanOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(serviceUUIDs: Array<String>?, allowDuplicates: Boolean?, scanMode: ScanMode?, rssiThreshold: Double?, namePrefix: String?, deviceName: String?, deviceAddress: String?, manufacturerId: Double?, manufacturerData: String?, manufacturerDataMask: String?, reportDelayMs: Double?, callbackType: ScanCallbackType?, matchMode: ScanMatchMode?, legacy: Boolean?, phy: ScanPhy?): ScanOptions {
-      return ScanOptions(serviceUUIDs, allowDuplicates, scanMode, rssiThreshold, namePrefix, deviceName, deviceAddress, manufacturerId, manufacturerData, manufacturerDataMask, reportDelayMs, callbackType, matchMode, legacy, phy)
+    private fun fromCpp(serviceUUIDs: Array<String>?, allowDuplicates: Boolean?, scanMode: ScanMode?, rssiThreshold: Double?, namePrefix: String?, deviceName: String?, deviceAddress: String?, manufacturerId: Double?, manufacturerData: String?, manufacturerDataMask: String?, reportDelayMs: Double?, callbackType: ScanCallbackType?, matchMode: ScanMatchMode?, legacy: Boolean?, phy: ScanPhy?, scanType: ScanType?): ScanOptions {
+      return ScanOptions(serviceUUIDs, allowDuplicates, scanMode, rssiThreshold, namePrefix, deviceName, deviceAddress, manufacturerId, manufacturerData, manufacturerDataMask, reportDelayMs, callbackType, matchMode, legacy, phy, scanType)
     }
   }
 }

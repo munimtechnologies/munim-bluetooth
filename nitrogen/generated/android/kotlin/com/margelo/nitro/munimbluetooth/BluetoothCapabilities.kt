@@ -62,6 +62,18 @@ data class BluetoothCapabilities(
   val supportsChannelSounding: Boolean,
   @DoNotStrip
   @Keep
+  val supportsRssiRanging: Boolean,
+  @DoNotStrip
+  @Keep
+  val supportsExtendedScan: Boolean,
+  @DoNotStrip
+  @Keep
+  val supportsPeriodicAdvertising: Boolean,
+  @DoNotStrip
+  @Keep
+  val supportsDevicePresence: Boolean,
+  @DoNotStrip
+  @Keep
   val supportsLeHighDataThroughputPhy: Boolean,
   @DoNotStrip
   @Keep
@@ -89,6 +101,10 @@ data class BluetoothCapabilities(
       && Objects.deepEquals(this.supportsBackgroundBle, other.supportsBackgroundBle)
       && Objects.deepEquals(this.supportsMultipeerConnectivity, other.supportsMultipeerConnectivity)
       && Objects.deepEquals(this.supportsChannelSounding, other.supportsChannelSounding)
+      && Objects.deepEquals(this.supportsRssiRanging, other.supportsRssiRanging)
+      && Objects.deepEquals(this.supportsExtendedScan, other.supportsExtendedScan)
+      && Objects.deepEquals(this.supportsPeriodicAdvertising, other.supportsPeriodicAdvertising)
+      && Objects.deepEquals(this.supportsDevicePresence, other.supportsDevicePresence)
       && Objects.deepEquals(this.supportsLeHighDataThroughputPhy, other.supportsLeHighDataThroughputPhy)
       && Objects.deepEquals(this.supportsConnectionSubrating, other.supportsConnectionSubrating)
       && Objects.deepEquals(this.supportsDevicePicker, other.supportsDevicePicker)
@@ -110,6 +126,10 @@ data class BluetoothCapabilities(
       supportsBackgroundBle,
       supportsMultipeerConnectivity,
       supportsChannelSounding,
+      supportsRssiRanging,
+      supportsExtendedScan,
+      supportsPeriodicAdvertising,
+      supportsDevicePresence,
       supportsLeHighDataThroughputPhy,
       supportsConnectionSubrating,
       supportsDevicePicker
@@ -124,8 +144,8 @@ data class BluetoothCapabilities(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(platform: String, supportsBleCentral: Boolean, supportsBlePeripheral: Boolean, supportsDescriptors: Boolean, supportsIncludedServices: Boolean, supportsMtu: Boolean, supportsPhy: Boolean, supportsBonding: Boolean, supportsExtendedAdvertising: Boolean, supportsL2cap: Boolean, supportsClassicBluetooth: Boolean, supportsBackgroundBle: Boolean, supportsMultipeerConnectivity: Boolean, supportsChannelSounding: Boolean, supportsLeHighDataThroughputPhy: Boolean, supportsConnectionSubrating: Boolean, supportsDevicePicker: Boolean): BluetoothCapabilities {
-      return BluetoothCapabilities(platform, supportsBleCentral, supportsBlePeripheral, supportsDescriptors, supportsIncludedServices, supportsMtu, supportsPhy, supportsBonding, supportsExtendedAdvertising, supportsL2cap, supportsClassicBluetooth, supportsBackgroundBle, supportsMultipeerConnectivity, supportsChannelSounding, supportsLeHighDataThroughputPhy, supportsConnectionSubrating, supportsDevicePicker)
+    private fun fromCpp(platform: String, supportsBleCentral: Boolean, supportsBlePeripheral: Boolean, supportsDescriptors: Boolean, supportsIncludedServices: Boolean, supportsMtu: Boolean, supportsPhy: Boolean, supportsBonding: Boolean, supportsExtendedAdvertising: Boolean, supportsL2cap: Boolean, supportsClassicBluetooth: Boolean, supportsBackgroundBle: Boolean, supportsMultipeerConnectivity: Boolean, supportsChannelSounding: Boolean, supportsRssiRanging: Boolean, supportsExtendedScan: Boolean, supportsPeriodicAdvertising: Boolean, supportsDevicePresence: Boolean, supportsLeHighDataThroughputPhy: Boolean, supportsConnectionSubrating: Boolean, supportsDevicePicker: Boolean): BluetoothCapabilities {
+      return BluetoothCapabilities(platform, supportsBleCentral, supportsBlePeripheral, supportsDescriptors, supportsIncludedServices, supportsMtu, supportsPhy, supportsBonding, supportsExtendedAdvertising, supportsL2cap, supportsClassicBluetooth, supportsBackgroundBle, supportsMultipeerConnectivity, supportsChannelSounding, supportsRssiRanging, supportsExtendedScan, supportsPeriodicAdvertising, supportsDevicePresence, supportsLeHighDataThroughputPhy, supportsConnectionSubrating, supportsDevicePicker)
     }
   }
 }

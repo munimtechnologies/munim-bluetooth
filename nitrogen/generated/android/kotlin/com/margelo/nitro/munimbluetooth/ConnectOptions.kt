@@ -38,7 +38,22 @@ data class ConnectOptions(
   val requiresANCS: Boolean?,
   @DoNotStrip
   @Keep
-  val enableTransportBridging: Boolean?
+  val enableTransportBridging: Boolean?,
+  @DoNotStrip
+  @Keep
+  val startDelayMs: Double?,
+  @DoNotStrip
+  @Keep
+  val rssiThresholdDbm: Double?,
+  @DoNotStrip
+  @Keep
+  val pathlossThresholdDb: Double?,
+  @DoNotStrip
+  @Keep
+  val automaticMtu: Boolean?,
+  @DoNotStrip
+  @Keep
+  val opportunistic: Boolean?
 ) {
   /* primary constructor */
 
@@ -52,6 +67,11 @@ data class ConnectOptions(
       && Objects.deepEquals(this.notifyOnNotification, other.notifyOnNotification)
       && Objects.deepEquals(this.requiresANCS, other.requiresANCS)
       && Objects.deepEquals(this.enableTransportBridging, other.enableTransportBridging)
+      && Objects.deepEquals(this.startDelayMs, other.startDelayMs)
+      && Objects.deepEquals(this.rssiThresholdDbm, other.rssiThresholdDbm)
+      && Objects.deepEquals(this.pathlossThresholdDb, other.pathlossThresholdDb)
+      && Objects.deepEquals(this.automaticMtu, other.automaticMtu)
+      && Objects.deepEquals(this.opportunistic, other.opportunistic)
   }
 
   override fun hashCode(): Int {
@@ -62,7 +82,12 @@ data class ConnectOptions(
       notifyOnDisconnection,
       notifyOnNotification,
       requiresANCS,
-      enableTransportBridging
+      enableTransportBridging,
+      startDelayMs,
+      rssiThresholdDbm,
+      pathlossThresholdDb,
+      automaticMtu,
+      opportunistic
     ).contentDeepHashCode()
   }
 
@@ -74,8 +99,8 @@ data class ConnectOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(timeoutMs: Double?, autoConnect: Boolean?, notifyOnConnection: Boolean?, notifyOnDisconnection: Boolean?, notifyOnNotification: Boolean?, requiresANCS: Boolean?, enableTransportBridging: Boolean?): ConnectOptions {
-      return ConnectOptions(timeoutMs, autoConnect, notifyOnConnection, notifyOnDisconnection, notifyOnNotification, requiresANCS, enableTransportBridging)
+    private fun fromCpp(timeoutMs: Double?, autoConnect: Boolean?, notifyOnConnection: Boolean?, notifyOnDisconnection: Boolean?, notifyOnNotification: Boolean?, requiresANCS: Boolean?, enableTransportBridging: Boolean?, startDelayMs: Double?, rssiThresholdDbm: Double?, pathlossThresholdDb: Double?, automaticMtu: Boolean?, opportunistic: Boolean?): ConnectOptions {
+      return ConnectOptions(timeoutMs, autoConnect, notifyOnConnection, notifyOnDisconnection, notifyOnNotification, requiresANCS, enableTransportBridging, startDelayMs, rssiThresholdDbm, pathlossThresholdDb, automaticMtu, opportunistic)
     }
   }
 }

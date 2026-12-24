@@ -53,6 +53,8 @@ namespace margelo::nitro::munimbluetooth { enum class BondState; }
 namespace margelo::nitro::munimbluetooth { struct BondedDevice; }
 // Forward declaration of `ExtendedAdvertisingOptions` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingOptions; }
+// Forward declaration of `ExtendedAdvertisingUpdate` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct ExtendedAdvertisingUpdate; }
 // Forward declaration of `L2CAPChannel` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct L2CAPChannel; }
 // Forward declaration of `BackgroundSessionOptions` to properly resolve imports.
@@ -65,6 +67,20 @@ namespace margelo::nitro::munimbluetooth { struct MultipeerSessionOptions; }
 namespace margelo::nitro::munimbluetooth { struct MultipeerPeer; }
 // Forward declaration of `SubrateMode` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { enum class SubrateMode; }
+// Forward declaration of `RangingCapabilities` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingCapabilities; }
+// Forward declaration of `RangingOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct RangingOptions; }
+// Forward declaration of `LinkStatus` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct LinkStatus; }
+// Forward declaration of `LinkTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class LinkTransport; }
+// Forward declaration of `AclTransport` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class AclTransport; }
+// Forward declaration of `SystemConnectionEventOptions` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { struct SystemConnectionEventOptions; }
+// Forward declaration of `ConnectionLatency` to properly resolve imports.
+namespace margelo::nitro::munimbluetooth { enum class ConnectionLatency; }
 // Forward declaration of `CharacteristicNotification` to properly resolve imports.
 namespace margelo::nitro::munimbluetooth { struct CharacteristicNotification; }
 // Forward declaration of `BLEDevice` to properly resolve imports.
@@ -100,12 +116,20 @@ namespace margelo::nitro::munimbluetooth { struct DevicePickerOptions; }
 #include "BondState.hpp"
 #include "BondedDevice.hpp"
 #include "ExtendedAdvertisingOptions.hpp"
+#include "ExtendedAdvertisingUpdate.hpp"
 #include "L2CAPChannel.hpp"
 #include "BackgroundSessionOptions.hpp"
 #include "LocalNetworkPermissionState.hpp"
 #include "MultipeerSessionOptions.hpp"
 #include "MultipeerPeer.hpp"
 #include "SubrateMode.hpp"
+#include "RangingCapabilities.hpp"
+#include "RangingOptions.hpp"
+#include "LinkStatus.hpp"
+#include "LinkTransport.hpp"
+#include "AclTransport.hpp"
+#include "SystemConnectionEventOptions.hpp"
+#include "ConnectionLatency.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
 #include "CharacteristicNotification.hpp"
 #include <functional>
@@ -184,6 +208,10 @@ namespace margelo::nitro::munimbluetooth {
       virtual std::shared_ptr<Promise<BondState>> removeBond(const std::string& deviceId) = 0;
       virtual std::shared_ptr<Promise<std::string>> startExtendedAdvertising(const ExtendedAdvertisingOptions& options) = 0;
       virtual void stopExtendedAdvertising(const std::string& advertisingId) = 0;
+      virtual std::shared_ptr<Promise<void>> updateExtendedAdvertising(const std::string& advertisingId, const ExtendedAdvertisingUpdate& update) = 0;
+      virtual std::shared_ptr<Promise<void>> setExtendedAdvertisingEnabled(const std::string& advertisingId, bool enabled, double durationMs, double maxEvents) = 0;
+      virtual std::shared_ptr<Promise<void>> setExtendedAdvertisingParameters(const std::string& advertisingId, const ExtendedAdvertisingOptions& options) = 0;
+      virtual std::shared_ptr<Promise<void>> setPeriodicAdvertisingEnabled(const std::string& advertisingId, bool enabled) = 0;
       virtual std::shared_ptr<Promise<L2CAPChannel>> publishL2CAPChannel(std::optional<bool> encryptionRequired) = 0;
       virtual void unpublishL2CAPChannel(double psm) = 0;
       virtual std::shared_ptr<Promise<L2CAPChannel>> openL2CAPChannel(const std::string& deviceId, double psm, std::optional<bool> encryptionRequired) = 0;
@@ -209,6 +237,18 @@ namespace margelo::nitro::munimbluetooth {
       virtual std::shared_ptr<Promise<void>> requestSubrateMode(const std::string& deviceId, SubrateMode mode) = 0;
       virtual std::shared_ptr<Promise<void>> startChannelSoundingSession(const std::string& deviceId) = 0;
       virtual std::shared_ptr<Promise<void>> stopChannelSoundingSession(const std::string& deviceId) = 0;
+      virtual std::shared_ptr<Promise<RangingCapabilities>> getRangingCapabilities() = 0;
+      virtual std::shared_ptr<Promise<void>> startRangingSession(const std::string& deviceId, const RangingOptions& options) = 0;
+      virtual std::shared_ptr<Promise<void>> stopRangingSession(const std::string& deviceId) = 0;
+      virtual std::shared_ptr<Promise<LinkStatus>> getLinkStatus(const std::string& deviceId, LinkTransport transport) = 0;
+      virtual std::shared_ptr<Promise<void>> cancelBond(const std::string& deviceId) = 0;
+      virtual std::shared_ptr<Promise<void>> disconnectAcl(const std::string& deviceId, AclTransport transport) = 0;
+      virtual std::shared_ptr<Promise<double>> getAppearance(const std::string& deviceId) = 0;
+      virtual std::shared_ptr<Promise<void>> startSystemConnectionEvents(const SystemConnectionEventOptions& options) = 0;
+      virtual void stopSystemConnectionEvents() = 0;
+      virtual std::shared_ptr<Promise<bool>> getAncsAuthorization(const std::string& deviceId) = 0;
+      virtual std::shared_ptr<Promise<double>> getMaximumUpdateValueLength(const std::string& centralId) = 0;
+      virtual std::shared_ptr<Promise<void>> setDesiredConnectionLatency(const std::string& centralId, ConnectionLatency latency) = 0;
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readCharacteristicBytes(const std::string& deviceId, const std::string& serviceUUID, const std::string& characteristicUUID) = 0;
       virtual std::shared_ptr<Promise<void>> writeCharacteristicBytes(const std::string& deviceId, const std::string& serviceUUID, const std::string& characteristicUUID, const std::shared_ptr<ArrayBuffer>& value, WriteType writeType) = 0;
       virtual std::shared_ptr<Promise<void>> updateCharacteristicValueBytes(const std::string& serviceUUID, const std::string& characteristicUUID, const std::shared_ptr<ArrayBuffer>& value, bool notify) = 0;
@@ -221,6 +261,9 @@ namespace margelo::nitro::munimbluetooth {
       virtual std::shared_ptr<Promise<AssociatedDevice>> showDevicePicker(const DevicePickerOptions& options) = 0;
       virtual std::shared_ptr<Promise<std::vector<AssociatedDevice>>> getAssociatedDevices() = 0;
       virtual std::shared_ptr<Promise<void>> removeAssociatedDevice(const std::string& associationId) = 0;
+      virtual std::shared_ptr<Promise<void>> renameAssociatedDevice(const std::string& associationId) = 0;
+      virtual std::shared_ptr<Promise<void>> startObservingDevicePresence(const std::string& associationId) = 0;
+      virtual std::shared_ptr<Promise<void>> stopObservingDevicePresence(const std::string& associationId) = 0;
       virtual void addListener(const std::string& eventName) = 0;
       virtual void removeListeners(double count) = 0;
 
