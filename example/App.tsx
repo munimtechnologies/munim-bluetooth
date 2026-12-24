@@ -15,6 +15,7 @@ import type {
   GATTService,
   MultipeerPeer,
 } from 'munim-bluetooth';
+import { runSelfTest } from './SelfTest';
 
 const TEST_SERVICE_UUID = '71f271d0-8f4c-4c4d-8a2d-6f3a9497b41d';
 const TEST_CHARACTERISTIC_UUID = '4ad4a6d2-3f4a-477c-9832-5e0d8f7654d8';
@@ -577,6 +578,7 @@ function App(): React.JSX.Element {
         'scan',
         'connect',
         'advertise',
+        'ranging',
       ]);
       addLog(
         `Permission ${permissionGranted ? 'granted' : 'not granted yet'}`,
@@ -589,6 +591,17 @@ function App(): React.JSX.Element {
       addLog(
         `Capabilities central=${platformCapabilities.supportsBleCentral} peripheral=${platformCapabilities.supportsBlePeripheral}`,
         'info'
+      );
+
+      const selfTest = await runSelfTest();
+      selfTest.checks
+        .filter((check) => !check.ok)
+        .forEach((check) =>
+          addLog(`Self-test: ${check.name}: ${check.detail}`, 'error')
+        );
+      addLog(
+        `Self-test ${selfTest.passed}/${selfTest.checks.length} passed`,
+        selfTest.failed === 0 ? 'success' : 'error'
       );
 
       if (!enabled) {
@@ -1028,6 +1041,22 @@ function App(): React.JSX.Element {
       }),
       MunimBluetooth.addEventListener('channelSoundingCompleted', (event) => {
         addLog(`Channel Sounding done ${event.deviceId} ${event.error ?? ''}`);
+      }),
+      MunimBluetooth.addEventListener('rangingResults', (event) => {
+        addLog(
+          `Ranging ${event.technology} ${event.deviceId}: ${event.distance ?? event.error} m ${event.confidence ?? ''}`
+        );
+      }),
+      MunimBluetooth.addEventListener('rangingStopped', (event) => {
+        addLog(`Ranging stopped ${event.deviceId}: ${event.reason}`);
+      }),
+      MunimBluetooth.addEventListener('connectionParametersChanged', (event) => {
+        addLog(
+          `Connection ${event.role} ${event.deviceId}: ${event.intervalMs} ms, latency ${event.latency}, timeout ${event.supervisionTimeoutMs} ms`
+        );
+      }),
+      MunimBluetooth.addEventListener('devicePresenceChanged', (event) => {
+        addLog(`Presence ${event.deviceId ?? event.associationId}: ${event.event}`);
       }),
       MunimBluetooth.addEventListener('scanFailed', (event) => {
         addLog(`Scan failed: ${event.message}`, 'error');
