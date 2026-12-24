@@ -598,7 +598,7 @@ class MunimBluetoothBackgroundService : Service() {
             settingsBuilder.setMatchMode(ScanSettings.MATCH_MODE_STICKY)
         }
 
-        scanCallback = object : ScanCallback() {
+        val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 handleScanResult(result, allowDuplicates)
             }
@@ -612,8 +612,9 @@ class MunimBluetoothBackgroundService : Service() {
             }
         }
 
+        scanCallback = callback
         try {
-            activeScanner.startScan(filters, settingsBuilder.build(), scanCallback)
+            activeScanner.startScan(filters, settingsBuilder.build(), callback)
         } catch (error: SecurityException) {
             Log.w(TAG, "Unable to start background scan", error)
         }
