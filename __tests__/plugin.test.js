@@ -35,6 +35,24 @@ describe('config plugin: Info.plist', () => {
     expect(plist.NSAccessorySetupBluetoothNames).toEqual(['Munim'])
   })
 
+  it('declares company identifiers as two-byte hex strings', () => {
+    const plist = applyInfoPlist(
+      {},
+      { accessorySetup: { bluetoothCompanyIdentifiers: [0x4c, 0xffff] } }
+    )
+    expect(plist.NSAccessorySetupBluetoothCompanyIdentifiers).toEqual([
+      '004C',
+      'FFFF',
+    ])
+    expect(plist.NSAccessorySetupBluetoothServices).toBeUndefined()
+    expect(() =>
+      applyInfoPlist(
+        {},
+        { accessorySetup: { bluetoothCompanyIdentifiers: [0x10000] } }
+      )
+    ).toThrow(TypeError)
+  })
+
   it('rejects an accessorySetup without services', () => {
     expect(() =>
       applyInfoPlist({}, { accessorySetup: { bluetoothServices: [] } })
@@ -78,6 +96,41 @@ describe('config plugin: AndroidManifest', () => {
     expect(names(manifest.application[0].service)).toEqual([
       'com.munimbluetooth.MunimBluetoothBackgroundService',
     ])
+  })
+
+  it('declares RANGING only when asked', () => {
+    const plain = applyAndroidManifest({ application: [{}] })
+    expect(names(plain['uses-permission'])).not.toContain(
+      'android.permission.RANGING'
+    )
+    const ranging = applyAndroidManifest(
+      { application: [{}] },
+      { androidBluetoothPermissions: ['connect', 'ranging'] }
+    )
+    expect(names(ranging['uses-permission'])).toContain(
+      'android.permission.RANGING'
+    )
+  })
+
+  it('adds the companion presence service once, only when asked', () => {
+    const manifest = { application: [{}] }
+    applyAndroidManifest(manifest, { androidDevicePresence: true })
+    applyAndroidManifest(manifest, { androidDevicePresence: true })
+    const service = manifest.application[0].service.filter(
+      (entry) =>
+        entry.$['android:name'] ===
+        'com.munimbluetooth.MunimCompanionDeviceService'
+    )
+    expect(service).toHaveLength(1)
+    expect(service[0].$['android:permission']).toBe(
+      'android.permission.BIND_COMPANION_DEVICE_SERVICE'
+    )
+    expect(names(service[0]['intent-filter'][0].action)).toEqual([
+      'android.companion.CompanionDeviceService',
+    ])
+    expect(names(manifest['uses-permission'])).toContain(
+      'android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE'
+    )
   })
 
   it('is idempotent', () => {
