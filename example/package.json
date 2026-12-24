@@ -11,10 +11,10 @@
     "pod": "bundle install && bundle exec pod install --project-directory=ios"
   },
   "dependencies": {
-    "@react-native/new-app-screen": "0.88.1",
+    "@react-native/new-app-screen": "0.89.1",
     "munim-bluetooth": "file:..",
     "react": "19.3.1",
-    "react-native": "0.88.1",
+    "react-native": "0.89.1",
     "react-native-nitro-modules": "0.37.2",
     "react-native-safe-area-context": "^5.11.1"
   },
@@ -22,13 +22,13 @@
     "@babel/core": "^7.29.13",
     "@babel/preset-env": "^7.29.14",
     "@babel/runtime": "^7.29.14",
-    "@react-native-community/cli": "^21.0.0",
-    "@react-native-community/cli-platform-android": "^21.0.0",
-    "@react-native-community/cli-platform-ios": "^21.0.0",
-    "@react-native/babel-preset": "0.88.1",
-    "@react-native/jest-preset": "0.88.1",
-    "@react-native/metro-config": "0.88.1",
-    "@react-native/typescript-config": "0.88.1",
+    "@react-native-community/cli": "^21.1.2",
+    "@react-native-community/cli-platform-android": "^21.1.2",
+    "@react-native-community/cli-platform-ios": "^21.1.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "@react-native/typescript-config": "0.89.1",
     "@types/jest": "^30.0.0",
     "babel-plugin-module-resolver": "^5.0.3"
   },
