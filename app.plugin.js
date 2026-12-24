@@ -24,6 +24,11 @@ const ANDROID_BLUETOOTH_PERMISSIONS = {
     { name: 'android.permission.BLUETOOTH_ADVERTISE' },
     { name: 'android.permission.BLUETOOTH_CONNECT' },
   ],
+  // Android 16+: startRangingSession() / startChannelSoundingSession().
+  ranging: [
+    { name: 'android.permission.RANGING' },
+    { name: 'android.permission.BLUETOOTH_CONNECT' },
+  ],
 };
 
 const ANDROID_SERVICE_PERMISSIONS = [
@@ -121,6 +126,38 @@ function ensureBackgroundService(manifest) {
   }
 }
 
+// startObservingDevicePresence(). Opt-in: the system binds one primary
+// CompanionDeviceService per app, and an app may already have its own.
+function ensureCompanionService(manifest) {
+  ensureAndroidPermission(manifest, {
+    name: 'android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE',
+  });
+  const application = manifest.application?.[0];
+  if (!application) {
+    return;
+  }
+
+  const services = ensureArray(application, 'service');
+  const serviceName = 'com.munimbluetooth.MunimCompanionDeviceService';
+  if (services.some((entry) => entry.$?.['android:name'] === serviceName)) {
+    return;
+  }
+  services.push({
+    $: {
+      'android:name': serviceName,
+      'android:exported': 'true',
+      'android:permission': 'android.permission.BIND_COMPANION_DEVICE_SERVICE',
+    },
+    'intent-filter': [
+      {
+        action: [
+          { $: { 'android:name': 'android.companion.CompanionDeviceService' } },
+        ],
+      },
+    ],
+  });
+}
+
 function normalizeMultipeerServiceTypes(value) {
   if (value === false) {
     return [];
@@ -165,12 +202,26 @@ function normalizeAccessorySetup(value) {
   const bluetoothNames = (value.bluetoothNames ?? []).map((name) =>
     String(name)
   );
-  if (bluetoothServices.length === 0) {
+  const bluetoothCompanyIdentifiers = (
+    value.bluetoothCompanyIdentifiers ?? []
+  ).map((id) => {
+    if (!Number.isInteger(id) || id < 0 || id > 0xffff) {
+      throw new TypeError(
+        'accessorySetup.bluetoothCompanyIdentifiers must be integers between 0 and 65535'
+      );
+    }
+    // The Info.plist lists them as two-byte hex strings.
+    return id.toString(16).toUpperCase().padStart(4, '0');
+  });
+  if (
+    bluetoothServices.length === 0 &&
+    bluetoothCompanyIdentifiers.length === 0
+  ) {
     throw new TypeError(
-      'accessorySetup.bluetoothServices must list at least one service UUID'
+      'accessorySetup must list at least one of bluetoothServices or bluetoothCompanyIdentifiers'
     );
   }
-  return { bluetoothServices, bluetoothNames };
+  return { bluetoothServices, bluetoothNames, bluetoothCompanyIdentifiers };
 }
 
 function mergeUnique(existing, additions) {
@@ -219,10 +270,18 @@ function applyInfoPlist(infoPlist, options = {}) {
       infoPlist.NSAccessorySetupKitSupports,
       ['Bluetooth']
     );
-    infoPlist.NSAccessorySetupBluetoothServices = mergeUnique(
-      infoPlist.NSAccessorySetupBluetoothServices,
-      accessorySetup.bluetoothServices
-    );
+    if (accessorySetup.bluetoothServices.length > 0) {
+      infoPlist.NSAccessorySetupBluetoothServices = mergeUnique(
+        infoPlist.NSAccessorySetupBluetoothServices,
+        accessorySetup.bluetoothServices
+      );
+    }
+    if (accessorySetup.bluetoothCompanyIdentifiers.length > 0) {
+      infoPlist.NSAccessorySetupBluetoothCompanyIdentifiers = mergeUnique(
+        infoPlist.NSAccessorySetupBluetoothCompanyIdentifiers,
+        accessorySetup.bluetoothCompanyIdentifiers
+      );
+    }
     if (accessorySetup.bluetoothNames.length > 0) {
       infoPlist.NSAccessorySetupBluetoothNames = mergeUnique(
         infoPlist.NSAccessorySetupBluetoothNames,
@@ -248,6 +307,9 @@ function applyAndroidManifest(manifest, options = {}) {
   // filter out devices without it; getCapabilities() reports support.
   ensureAndroidFeature(manifest, 'android.software.companion_device_setup', false);
   ensureBackgroundService(manifest);
+  if (options.androidDevicePresence === true) {
+    ensureCompanionService(manifest);
+  }
   return manifest;
 }
 
