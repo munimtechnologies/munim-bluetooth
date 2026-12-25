@@ -81,7 +81,8 @@ jobs:
 
       - name: Run Gradle build
         working-directory: example/android
-        run: ./gradlew assembleDebug --no-daemon --build-cache
+        # Pull requests build one ABI; main still builds all four.
+        run: ./gradlew assembleDebug --no-daemon --build-cache -PreactNativeArchitectures=${{ github.event_name == 'pull_request' && 'arm64-v8a' || 'armeabi-v7a,arm64-v8a,x86,x86_64' }}
 
       - name: Stop Gradle daemon
         working-directory: example/android
